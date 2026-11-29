@@ -411,6 +411,20 @@ function nextStep(n) {
   document.getElementById('builder').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+function liveUpdate() {
+  if (typeof updatePreview === 'function') updatePreview();
+}
+window.liveUpdate = liveUpdate;
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.ps').forEach(ps => {
+    ps.addEventListener('click', () => {
+      const step = parseInt(ps.dataset.step, 10);
+      if (step) nextStep(step);
+    });
+  });
+});
+
 function scrollToBuilder() {
   document.getElementById('builder').scrollIntoView({ behavior: 'smooth' });
 }
@@ -744,6 +758,7 @@ function buildCleanTemplate(d) {
         ${buildExpSection(experience)}
         ${buildProjSection(projects)}
         ${buildAchSection(achievements)}
+        ${buildCodingBadges()}
       </div>
       <div class="r-side">
         ${buildEduSection(education)}
@@ -879,6 +894,7 @@ function buildModernTemplate(d) {
         ${buildExpSection(experience)}
         ${buildProjSection(projects)}
         ${buildAchSection(achievements)}
+        ${buildCodingBadges()}
       </div>
     </div>
   </div>`;
@@ -944,6 +960,7 @@ function buildBoldTemplate(d) {
       ${buildProjSection(projects)}
       ${buildAchSection(achievements)}
       ${buildCertSection(certificates)}
+      ${buildCodingBadges()}
       ${hobbies ? `
         <div class="r-section">
           <div class="r-section-title">
@@ -3426,37 +3443,44 @@ function buildCodingBadges() {
   const solved   = gv('leet-solved');
   const gScore   = gv('gfg-score');
 
-  if (!leetURL && !gfgURL) return '';
+  if (!leetURL && !gfgURL && !solved && !gScore) return '';
 
-  let html = '<div class="r-coding-badges">';
+  let html = `
+    <div class="r-section">
+      <div class="r-section-title">Coding Achievements</div>
+      <div class="r-coding-badges">`;
 
   if (leetURL && solved)
-    html += `<a href="javascript:void(0)"
-      class="r-badge leet"
-      onclick="openLeetCodeModal(event)">
+    html += `<a href="${formatURL(leetURL)}" target="_blank"
+      class="r-badge leet">
       ⚡ LeetCode: ${solved} solved
     </a>`;
+  else if (solved)
+    html += `<span class="r-badge leet" onclick="openLeetCodeModal(event)">
+      ⚡ LeetCode: ${solved} solved
+    </span>`;
   else if (leetURL)
-    html += `<a href="javascript:void(0)"
-      class="r-badge leet"
-      onclick="openLeetCodeModal(event)">
+    html += `<a href="${formatURL(leetURL)}" target="_blank"
+      class="r-badge leet">
       ⚡ LeetCode Profile
     </a>`;
 
   if (gfgURL && gScore)
-    html += `<a href="javascript:void(0)"
-      class="r-badge gfg"
-      onclick="openGFGModal(event)">
+    html += `<a href="${formatURL(gfgURL)}" target="_blank"
+      class="r-badge gfg">
       🌿 GFG Score: ${gScore}
     </a>`;
+  else if (gScore)
+    html += `<span class="r-badge gfg" onclick="openGFGModal(event)">
+      🌿 GFG Score: ${gScore}
+    </span>`;
   else if (gfgURL)
-    html += `<a href="javascript:void(0)"
-      class="r-badge gfg"
-      onclick="openGFGModal(event)">
+    html += `<a href="${formatURL(gfgURL)}" target="_blank"
+      class="r-badge gfg">
       🌿 GeeksForGeeks Profile
     </a>`;
 
-  html += '</div>';
+  html += '</div></div>';
   return html;
 }
 
