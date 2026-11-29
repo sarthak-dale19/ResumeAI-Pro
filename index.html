@@ -876,12 +876,28 @@
               oninput="updatePreview()" />
           </div>
           <div class="field full">
+            <label>Frontend Technologies</label>
+            <input type="text" id="frontend-tech" placeholder="HTML5, CSS3, JavaScript (ES6+), Bootstrap 5, Responsive Web Design"
+              oninput="updatePreview()" />
+          </div>
+          <div class="field full">
+            <label>Backend Technologies</label>
+            <input type="text" id="backend-tech" placeholder="Django, Flask, REST API Basics, CRUD Operations, Authentication"
+              oninput="updatePreview()" />
+          </div>
+          <div class="field full">
             <label>Tools & Technologies</label>
             <input type="text" id="tools" placeholder="Git, Docker, AWS, Kubernetes, Figma" oninput="updatePreview()" />
           </div>
           <div class="field full">
             <label>Databases</label>
             <input type="text" id="databases" placeholder="MySQL, MongoDB, PostgreSQL, Redis"
+              oninput="updatePreview()" />
+          </div>
+          <div class="field full">
+            <label>Core / Technical Concepts</label>
+            <input type="text" id="core-concepts"
+              placeholder="OOP, Data Structures, Algorithms, Database Management, SQL Queries, MVC Architecture, REST APIs"
               oninput="updatePreview()" />
           </div>
           <div class="field full">
@@ -1029,6 +1045,16 @@
             oninput="updatePreview()" style="width:100%;margin-top:8px" />
         </div>
 
+        <div class="sub-section">
+          <div class="sub-label"><i class="fa fa-pen-fancy"></i> Resume Declaration</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+            <input type="checkbox" id="include-declaration" checked onchange="updatePreview()" style="width:18px;height:18px;cursor:pointer" />
+            <label for="include-declaration" style="cursor:pointer;font-size:.85rem;color:var(--txt)">Include Declaration at bottom of resume</label>
+          </div>
+          <input type="text" id="declaration-text" value="I hereby declare that the above information is true to the best of my knowledge and belief."
+            oninput="updatePreview()" style="width:100%;margin-top:8px" />
+        </div>
+
         <button class="ai-btn" onclick="aiGenerate('all')"><i class="fa fa-robot"></i> AI Polish Entire Resume</button>
 
         <div class="step-actions">
@@ -1046,8 +1072,9 @@
       <div class="preview-toolbar">
         <span class="preview-label">Live Preview</span>
         <div class="preview-tools">
+          <button class="tool-btn active" onclick="changeTemplate('classic')" id="tmpl-classic">Corporate</button>
+          <button class="tool-btn" onclick="changeTemplate('clean')" id="tmpl-clean">Clean</button>
           <button class="tool-btn" onclick="changeTemplate('modern')" id="tmpl-modern">Modern</button>
-          <button class="tool-btn active" onclick="changeTemplate('clean')" id="tmpl-clean">Clean</button>
           <button class="tool-btn" onclick="changeTemplate('bold')" id="tmpl-bold">Bold</button>
         </div>
         <div class="ats-indicator">
