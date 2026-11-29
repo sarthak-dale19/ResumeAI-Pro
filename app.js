@@ -633,12 +633,15 @@ function collectData() {
 
   // Skills
   const skills = {
-    langs:     val('prog-langs'),
-    frameworks:val('frameworks'),
-    tools:     val('tools'),
-    databases: val('databases'),
-    soft:      val('soft-skills'),
-    languages: val('languages'),
+    langs:        val('prog-langs'),
+    frameworks:   val('frameworks'),
+    frontendTech: val('frontend-tech'),
+    backendTech:  val('backend-tech'),
+    tools:        val('tools'),
+    databases:    val('databases'),
+    coreConcepts: val('core-concepts'),
+    soft:         val('soft-skills'),
+    languages:    val('languages'),
   };
 
   // Experience
@@ -681,7 +684,13 @@ function collectData() {
 
   const hobbies = val('hobbies');
 
-  return { personal, skills, experience: experience.filter(Boolean), education: education.filter(Boolean), achievements, projects: projects.filter(Boolean), certificates: certificates.filter(Boolean), hobbies };
+  // Declaration
+  const declarationChecked = document.getElementById('include-declaration')?.checked ?? true;
+  const declaration = declarationChecked
+    ? (val('declaration-text') || 'I hereby declare that the above information is true to the best of my knowledge and belief.')
+    : '';
+
+  return { personal, skills, experience: experience.filter(Boolean), education: education.filter(Boolean), achievements, projects: projects.filter(Boolean), certificates: certificates.filter(Boolean), hobbies, declaration };
 }
 
 function val(id) {
@@ -689,7 +698,7 @@ function val(id) {
 }
 
 /* ---------- TEMPLATES ---------- */
-let currentTemplate = 'clean';
+let currentTemplate = 'classic';
 
 function changeTemplate(t) {
   currentTemplate = t;
@@ -974,6 +983,156 @@ function buildBoldTemplate(d) {
   </div>`;
 }
 
+/* ---------- CLASSIC (Corporate) TEMPLATE ---------- */
+function buildClassicTemplate(d) {
+  const { personal: p, skills: sk, experience, education, achievements, projects, certificates, declaration } = d;
+
+  // ---- Section header helper ----
+  function secHead(icon, label) {
+    return `<div class="tc-sec-head">
+      <span class="tc-sec-icon"><i class="fa ${icon}"></i></span>
+      <span class="tc-sec-title">${label}</span>
+      <div class="tc-sec-line"></div>
+    </div>`;
+  }
+
+  // ---- Education rows (only user-entered data) ----
+  let eduHTML = '';
+  if (education && education.filter(Boolean).length > 0) {
+    eduHTML = education.map(e => {
+      if (!e) return '';
+      const hasAny = e.school || e.degree || e.start || e.end || e.loc || e.grade;
+      if (!hasAny) return '';
+      const dates = (e.start && e.end) ? `${e.start} – ${e.end}` : (e.start || e.end || '');
+      return `<div class="tc-edu-item">
+        <div class="tc-edu-row1">
+          <span class="tc-edu-school">${e.school || ''}</span>
+          <span class="tc-edu-dates">${dates}</span>
+          <span class="tc-edu-loc">${e.loc || ''}</span>
+        </div>
+        ${e.degree ? `<div class="tc-edu-deg">${e.degree}</div>` : ''}
+        ${e.grade  ? `<div class="tc-edu-grade">${e.grade}</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  // ---- Technical Skills rows (only filled rows shown) ----
+  const skillRows = [
+    { icon: 'fa-code',      label: 'Programming Languages', val: sk.langs        },
+    { icon: 'fa-dragon',    label: 'Python Frameworks',     val: sk.frameworks   },
+    { icon: 'fa-desktop',   label: 'Frontend Technologies', val: sk.frontendTech },
+    { icon: 'fa-server',    label: 'Backend Technologies',  val: sk.backendTech  },
+    { icon: 'fa-database',  label: 'Database',              val: sk.databases    },
+    { icon: 'fa-tools',     label: 'Tools & Technologies',  val: sk.tools        },
+    { icon: 'fa-lightbulb', label: 'Core Concepts',         val: sk.coreConcepts },
+  ].filter(r => r.val);
+
+  const skillsHTML = skillRows.map(r => `
+    <div class="tc-skills-row">
+      <span class="tc-skill-icon"><i class="fa ${r.icon}"></i></span>
+      <span class="tc-skill-label">${r.label}</span>
+      <span class="tc-skill-colon"> : </span>
+      <span class="tc-skill-val">${r.val}</span>
+    </div>`).join('');
+
+  // ---- Courses & Certifications (2-column, only user data) ----
+  let certHTML = '';
+  const validCerts = (certificates || []).filter(c => c && c.name);
+  if (validCerts.length > 0) {
+    const certItems = validCerts.map(c =>
+      `<li>${c.name}${c.issuer ? ` – ${c.issuer}` : ''}</li>`
+    );
+    const half = Math.ceil(certItems.length / 2);
+    const col1 = certItems.slice(0, half).join('');
+    const col2 = certItems.slice(half).join('');
+    certHTML = `<div class="tc-cert-grid"><ul>${col1}</ul><ul>${col2}</ul></div>`;
+  }
+
+  // ---- Projects (only user data) ----
+  let projHTML = '';
+  const validProjs = (projects || []).filter(pr => pr && pr.name);
+  if (validProjs.length > 0) {
+    projHTML = validProjs.map(pr => {
+      const tech = pr.tech ? pr.tech.split(',').map(t => t.trim()).filter(Boolean).join(' | ') : '';
+      const dur  = pr.duration || '';
+      return `<div class="tc-proj-item">
+        <div class="tc-proj-head">
+          <span class="tc-proj-name">${pr.name}</span>
+          ${dur ? `<span class="tc-proj-dates">${dur}</span>` : ''}
+        </div>
+        ${pr.desc ? `<div class="tc-proj-desc">${pr.desc}</div>` : ''}
+        ${tech    ? `<div class="tc-proj-tech"><strong>Technologies:</strong> ${tech}</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  // ---- Bottom 4-column box (only user data, hide col if empty) ----
+  const achItems  = (achievements || []).filter(Boolean);
+  const softItems = sk.soft      ? sk.soft.split(',').map(s => s.trim()).filter(Boolean) : [];
+  const coreItems = sk.coreConcepts ? sk.coreConcepts.split(',').map(s => s.trim()).filter(Boolean) : [];
+  const langItems = sk.languages ? sk.languages.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+  const hasBottomBox = achItems.length || softItems.length || coreItems.length || langItems.length;
+
+  const bottomBoxHTML = hasBottomBox ? `
+    <div class="tc-bottom-grid">
+      ${achItems.length ? `<div class="tc-bottom-col">
+        <div class="tc-col-head"><i class="fa fa-trophy"></i> ACHIEVEMENTS</div>
+        <ul class="tc-bullet-list">${achItems.map(a => `<li>${a}</li>`).join('')}</ul>
+      </div>` : ''}
+      ${softItems.length ? `<div class="tc-bottom-col">
+        <div class="tc-col-head"><i class="fa fa-users"></i> SOFT SKILLS</div>
+        <ul class="tc-bullet-list">${softItems.map(s => `<li>${s}</li>`).join('')}</ul>
+      </div>` : ''}
+      ${coreItems.length ? `<div class="tc-bottom-col">
+        <div class="tc-col-head"><i class="fa fa-code"></i> TECHNICAL CONCEPTS</div>
+        <ul class="tc-bullet-list">${coreItems.map(s => `<li>${s}</li>`).join('')}</ul>
+      </div>` : ''}
+      ${langItems.length ? `<div class="tc-bottom-col">
+        <div class="tc-col-head"><i class="fa fa-globe"></i> LANGUAGES</div>
+        <ul class="tc-bullet-list">${langItems.map(s => `<li>${s}</li>`).join('')}</ul>
+      </div>` : ''}
+    </div>` : '';
+
+  return `<div class="tmpl-classic">
+    <!-- HEADER -->
+    <div class="tc-header">
+      ${p.name  ? `<div class="tc-name">${p.name}</div>`   : '<div class="tc-name tc-placeholder">Your Full Name</div>'}
+      ${p.title ? `<div class="tc-title">${p.title}</div>` : ''}
+      <div class="tc-contact">
+        ${p.email    ? `<span>✉ ${p.email}</span>`    : ''}
+        ${p.phone    ? `<span>📞 ${p.phone}</span>`    : ''}
+        ${p.github   ? `<span>⌥ ${p.github}</span>`   : ''}
+        ${p.linkedin ? `<span>🔗 ${p.linkedin}</span>` : ''}
+        ${p.location ? `<span>📍 ${p.location}</span>` : ''}
+      </div>
+    </div>
+
+    <div class="tc-body">
+      <!-- CAREER OBJECTIVE -->
+      ${p.summary ? `${secHead('fa-bullseye', 'CAREER OBJECTIVE')}<p class="tc-objective">${p.summary}</p>` : ''}
+
+      <!-- EDUCATION -->
+      ${eduHTML ? `${secHead('fa-graduation-cap', 'EDUCATION')}<div class="tc-edu-block">${eduHTML}</div>` : ''}
+
+      <!-- TECHNICAL SKILLS -->
+      ${skillsHTML ? `${secHead('fa-cogs', 'TECHNICAL SKILLS')}<div class="tc-skills-table">${skillsHTML}</div>` : ''}
+
+      <!-- COURSES & CERTIFICATIONS -->
+      ${certHTML ? `${secHead('fa-certificate', 'COURSES & CERTIFICATIONS')}${certHTML}` : ''}
+
+      <!-- PROJECTS -->
+      ${projHTML ? `${secHead('fa-project-diagram', 'PROJECTS')}<div class="tc-proj-block">${projHTML}</div>` : ''}
+
+      <!-- BOTTOM 4-COLUMN BOX -->
+      ${bottomBoxHTML}
+
+      <!-- DECLARATION -->
+      ${declaration ? `<div class="tc-declaration"><strong>DECLARATION:</strong> ${declaration}</div>` : ''}
+    </div>
+  </div>`;
+}
+
 /* ---------- LIVE PREVIEW ---------- */
 function updatePreview() {
   const data = collectData();
@@ -983,6 +1142,7 @@ function updatePreview() {
   let html = '';
   if (currentTemplate === 'modern') html = buildModernTemplate(data);
   else if (currentTemplate === 'bold') html = buildBoldTemplate(data);
+  else if (currentTemplate === 'classic') html = buildClassicTemplate(data);
   else html = buildCleanTemplate(data);
 
   wrapper.innerHTML = html;
@@ -1264,6 +1424,48 @@ function getTemplatePrintCSS() {
   .tmpl-bold .r-item-desc ul { padding-left:12px; margin-top:2px; }
   .tmpl-bold .skill-tag { display:inline-block; padding:2px 7px; background:#1a1a2e; border-radius:3px; font-size:0.68rem; color:#f7c948; margin:2px; }
   .tmpl-bold .r-summary { font-size:0.78rem; color:#333; line-height:1.5; margin-bottom:12px; }
+  .tmpl-classic { font-family: Arial, sans-serif; color: #1f2937; }
+  .tmpl-classic .tc-header { background:#0f2b5c; padding:18px 24px 14px; text-align:center; }
+  .tmpl-classic .tc-name { font-size:1.7rem; font-weight:900; color:#fff; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:4px; }
+  .tmpl-classic .tc-title { font-size:0.9rem; font-weight:600; color:#a8c4f0; margin-bottom:10px; }
+  .tmpl-classic .tc-contact { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; font-size:0.72rem; color:#d0dff8; }
+  .tmpl-classic .tc-body { padding:10px 18px 14px; }
+  .tmpl-classic .tc-sec-head { display:flex; align-items:center; gap:8px; margin:12px 0 6px; }
+  .tmpl-classic .tc-sec-icon { background:#0f2b5c; color:#fff; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.65rem; flex-shrink:0; }
+  .tmpl-classic .tc-sec-title { font-size:0.78rem; font-weight:800; color:#0f2b5c; text-transform:uppercase; letter-spacing:0.06em; white-space:nowrap; }
+  .tmpl-classic .tc-sec-line { flex:1; height:2px; background:#0f2b5c; }
+  .tmpl-classic .tc-objective { font-size:0.73rem; color:#333; line-height:1.6; margin-bottom:4px; }
+  .tmpl-classic .tc-edu-block { margin-bottom:4px; }
+  .tmpl-classic .tc-edu-item { margin-bottom:8px; }
+  .tmpl-classic .tc-edu-row1 { display:flex; justify-content:space-between; font-size:0.76rem; font-weight:700; color:#1a1a2e; }
+  .tmpl-classic .tc-edu-school { font-weight:700; }
+  .tmpl-classic .tc-edu-dates { color:#555; }
+  .tmpl-classic .tc-edu-loc { color:#555; }
+  .tmpl-classic .tc-edu-deg { font-size:0.72rem; color:#333; }
+  .tmpl-classic .tc-edu-grade { font-size:0.72rem; font-weight:700; color:#0f2b5c; }
+  .tmpl-classic .tc-skills-table { margin-bottom:4px; }
+  .tmpl-classic .tc-skills-row { display:flex; align-items:flex-start; gap:4px; font-size:0.71rem; padding:2px 0; border-bottom:1px dotted #e2e8f0; }
+  .tmpl-classic .tc-skill-icon { color:#0f2b5c; width:16px; text-align:center; flex-shrink:0; margin-top:2px; }
+  .tmpl-classic .tc-skill-label { font-weight:700; min-width:160px; color:#1a1a2e; }
+  .tmpl-classic .tc-skill-colon { color:#333; }
+  .tmpl-classic .tc-skill-val { color:#333; flex:1; line-height:1.4; }
+  .tmpl-classic .tc-cert-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; font-size:0.71rem; margin-bottom:4px; }
+  .tmpl-classic .tc-cert-grid ul { list-style:disc; padding-left:16px; }
+  .tmpl-classic .tc-cert-grid li { margin-bottom:3px; color:#333; }
+  .tmpl-classic .tc-proj-block { margin-bottom:4px; }
+  .tmpl-classic .tc-proj-item { margin-bottom:8px; padding-bottom:6px; border-bottom:1px dotted #d1d5db; }
+  .tmpl-classic .tc-proj-head { display:flex; justify-content:space-between; align-items:baseline; }
+  .tmpl-classic .tc-proj-name { font-size:0.78rem; font-weight:700; color:#0f2b5c; }
+  .tmpl-classic .tc-proj-dates { font-size:0.68rem; color:#555; }
+  .tmpl-classic .tc-proj-desc { font-size:0.71rem; color:#333; line-height:1.4; margin:2px 0; }
+  .tmpl-classic .tc-proj-tech { font-size:0.68rem; color:#0f2b5c; }
+  .tmpl-classic .tc-bottom-grid { display:grid; grid-template-columns:repeat(4,1fr); border:1.5px solid #0f2b5c; border-radius:4px; overflow:hidden; margin-top:12px; }
+  .tmpl-classic .tc-bottom-col { padding:8px 10px; border-right:1px solid #0f2b5c; }
+  .tmpl-classic .tc-bottom-col:last-child { border-right:none; }
+  .tmpl-classic .tc-col-head { font-size:0.68rem; font-weight:800; color:#0f2b5c; text-transform:uppercase; margin-bottom:5px; letter-spacing:0.04em; }
+  .tmpl-classic .tc-bullet-list { list-style:disc; padding-left:14px; font-size:0.68rem; color:#333; }
+  .tmpl-classic .tc-bullet-list li { margin-bottom:2px; line-height:1.3; }
+  .tmpl-classic .tc-declaration { font-size:0.7rem; color:#333; padding:7px 0 0; border-top:1px solid #c9d6e8; margin-top:10px; }
   `;
 }
 
@@ -1298,6 +1500,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // Add initial experience and education rows for better UX
   addExperience();
   addEducation();
+  // Set Corporate as default active template and render preview immediately
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tmpl-classic')?.classList.add('active');
+  currentTemplate = 'classic';
+  updatePreview();
 });
 /* ============================================================
    NEW ADDITIONS — 6 AI Features
