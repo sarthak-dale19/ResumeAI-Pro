@@ -1,6 +1,6 @@
 /* ============================================
    SHARED RESUME BUILDER FUNCTIONS
-   Used by ALL 3 templates
+   Used by ALL 4 templates
    ============================================ */
 
 // ── FORMAT DATE ──
@@ -9,11 +9,11 @@ function formatDate(d) {
   const [y, m] = d.split('-');
   if (!y || !m) return d;
   const months = [
-    'Jan','Feb','Mar','Apr',
-    'May','Jun','Jul','Aug',
-    'Sep','Oct','Nov','Dec'
+    'Jan', 'Feb', 'Mar', 'Apr',
+    'May', 'Jun', 'Jul', 'Aug',
+    'Sep', 'Oct', 'Nov', 'Dec'
   ];
-  return months[parseInt(m)-1] + ' ' + y;
+  return months[parseInt(m) - 1] + ' ' + y;
 }
 
 // ── FORMAT URL ──
@@ -52,7 +52,7 @@ function buildContact(p) {
         </a>` : ''}
       ${p.location ? `
         <span>📍 ${p.location}</span>`
-        : ''}
+      : ''}
       ${p.linkedin ? `
         <a href="${formatURL(p.linkedin)}"
           target="_blank"
@@ -90,14 +90,14 @@ function buildExpSection(experience) {
         <span class="r-item-title">
           ${e.title || ''}
           ${e.company
-            ? ' — ' + e.company : ''}
+        ? ' — ' + e.company : ''}
         </span>
         <span class="r-item-date">
           ${formatDate(e.start)}
           ${e.end
-            ? ' – ' + formatDate(e.end)
-            : e.start
-            ? ' – Present' : ''}
+        ? ' – ' + formatDate(e.end)
+        : e.start
+          ? ' – Present' : ''}
         </span>
       </div>
       ${e.loc ? `
@@ -108,12 +108,12 @@ function buildExpSection(experience) {
         <div class="r-item-desc">
           <ul>
             ${e.desc.split('\n')
-              .filter(Boolean)
-              .map(l => `
+          .filter(Boolean)
+          .map(l => `
                 <li>${l.replace(
-                  /^[•\-\*]\s*/,'')}
+            /^[•\-\*]\s*/, '')}
                 </li>`)
-              .join('')}
+          .join('')}
           </ul>
         </div>` : ''}
     </div>`
@@ -357,11 +357,11 @@ function initAnalytics() {
 }
 
 function updateStatDisplays(visits, resumes) {
-  ['nav-visitors','h-visitors'].forEach(id => {
+  ['nav-visitors', 'h-visitors'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.textContent = visits.toLocaleString();
   });
-  ['nav-resumes','h-resumes'].forEach(id => {
+  ['nav-resumes', 'h-resumes'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.textContent = resumes.toLocaleString();
   });
@@ -619,29 +619,29 @@ function removeEntry(id) {
 function collectData() {
   // Personal
   const personal = {
-    name:      val('fullName'),
-    dob:       val('dob'),
+    name: val('fullName'),
+    dob: val('dob'),
     nationality: val('nationality'),
-    email:     val('email'),
-    phone:     val('phone'),
-    linkedin:  val('linkedin'),
-    github:    val('github'),
-    location:  val('location'),
-    title:     val('jobTitle'),
-    summary:   val('summary'),
+    email: val('email'),
+    phone: val('phone'),
+    linkedin: val('linkedin'),
+    github: val('github'),
+    location: val('location'),
+    title: val('jobTitle'),
+    summary: val('summary'),
   };
 
   // Skills
   const skills = {
-    langs:        val('prog-langs'),
-    frameworks:   val('frameworks'),
+    langs: val('prog-langs'),
+    frameworks: val('frameworks'),
     frontendTech: val('frontend-tech'),
-    backendTech:  val('backend-tech'),
-    tools:        val('tools'),
-    databases:    val('databases'),
+    backendTech: val('backend-tech'),
+    tools: val('tools'),
+    databases: val('databases'),
     coreConcepts: val('core-concepts'),
-    soft:         val('soft-skills'),
-    languages:    val('languages'),
+    soft: val('soft-skills'),
+    languages: val('languages'),
   };
 
   // Experience
@@ -683,6 +683,7 @@ function collectData() {
   });
 
   const hobbies = val('hobbies');
+  const extraCurricular = val('extra-curricular');
 
   // Declaration
   const declarationChecked = document.getElementById('include-declaration')?.checked ?? true;
@@ -690,7 +691,7 @@ function collectData() {
     ? (val('declaration-text') || 'I hereby declare that the above information is true to the best of my knowledge and belief.')
     : '';
 
-  return { personal, skills, experience: experience.filter(Boolean), education: education.filter(Boolean), achievements, projects: projects.filter(Boolean), certificates: certificates.filter(Boolean), hobbies, declaration };
+  return { personal, skills, experience: experience.filter(Boolean), education: education.filter(Boolean), achievements, projects: projects.filter(Boolean), certificates: certificates.filter(Boolean), hobbies, extraCurricular, declaration };
 }
 
 function val(id) {
@@ -710,8 +711,8 @@ function changeTemplate(t) {
 function formatDate(d) {
   if (!d) return '';
   const [y, m] = d.split('-');
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return `${months[parseInt(m)-1]} ${y}`;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${months[parseInt(m) - 1]} ${y}`;
 }
 
 function skillTags(str, cls) {
@@ -985,7 +986,7 @@ function buildBoldTemplate(d) {
 
 /* ---------- CLASSIC (Corporate) TEMPLATE ---------- */
 function buildClassicTemplate(d) {
-  const { personal: p, skills: sk, experience, education, achievements, projects, certificates, declaration } = d;
+  const { personal: p, skills: sk, experience, education, achievements, projects, certificates, extraCurricular, declaration } = d;
 
   // ---- Section header helper ----
   function secHead(icon, label) {
@@ -994,6 +995,42 @@ function buildClassicTemplate(d) {
       <span class="tc-sec-title">${label}</span>
       <div class="tc-sec-line"></div>
     </div>`;
+  }
+
+  // ---- Header contact items (separated by |) ----
+  const contactItems = [];
+  if (p.email)    contactItems.push(`<span><i class="fa fa-envelope"></i> ${p.email}</span>`);
+  if (p.phone)    contactItems.push(`<span><i class="fa fa-phone-alt"></i> ${p.phone}</span>`);
+  if (p.github)   contactItems.push(`<span><i class="fab fa-github"></i> ${p.github}</span>`);
+  if (p.linkedin) contactItems.push(`<span><i class="fab fa-linkedin"></i> ${p.linkedin}</span>`);
+  if (p.location) contactItems.push(`<span><i class="fa fa-map-marker-alt"></i> ${p.location}</span>`);
+
+  const hasHeader = p.name || p.title || contactItems.length > 0;
+
+  // ---- Experience rows (only user-entered data) ----
+  let expHTML = '';
+  if (experience && experience.filter(Boolean).length > 0) {
+    expHTML = experience.map(e => {
+      if (!e) return '';
+      const hasAny = e.title || e.company || e.start || e.end || e.loc || e.desc;
+      if (!hasAny) return '';
+      const startStr = formatDate(e.start);
+      const endStr   = e.end ? formatDate(e.end) : (e.start ? 'Present' : '');
+      const dates    = (startStr && endStr) ? `${startStr} – ${endStr}` : (startStr || endStr || '');
+      const bullets  = e.desc
+        ? e.desc.split('\n').map(l => l.replace(/^[•\-\*]\s*/, '').trim()).filter(Boolean)
+        : [];
+      return `<div class="tc-exp-item">
+        <div class="tc-edu-row1">
+          <span class="tc-exp-role">${e.title || ''}${e.company ? (e.title ? ` – ${e.company}` : e.company) : ''}</span>
+          <span class="tc-edu-dates">${dates}</span>
+          <span class="tc-edu-loc">${e.loc || ''}</span>
+        </div>
+        ${bullets.length > 1
+          ? `<ul class="tc-exp-bullets">${bullets.map(b => `<li>${b}</li>`).join('')}</ul>`
+          : (bullets.length === 1 ? `<div class="tc-exp-desc">${bullets[0]}</div>` : '')}
+      </div>`;
+    }).join('');
   }
 
   // ---- Education rows (only user-entered data) ----
@@ -1011,20 +1048,20 @@ function buildClassicTemplate(d) {
           <span class="tc-edu-loc">${e.loc || ''}</span>
         </div>
         ${e.degree ? `<div class="tc-edu-deg">${e.degree}</div>` : ''}
-        ${e.grade  ? `<div class="tc-edu-grade">${e.grade}</div>` : ''}
+        ${e.grade ? `<div class="tc-edu-grade">${e.grade}</div>` : ''}
       </div>`;
     }).join('');
   }
 
   // ---- Technical Skills rows (only filled rows shown) ----
   const skillRows = [
-    { icon: 'fa-code',      label: 'Programming Languages', val: sk.langs        },
-    { icon: 'fa-dragon',    label: 'Python Frameworks',     val: sk.frameworks   },
-    { icon: 'fa-desktop',   label: 'Frontend Technologies', val: sk.frontendTech },
-    { icon: 'fa-server',    label: 'Backend Technologies',  val: sk.backendTech  },
-    { icon: 'fa-database',  label: 'Database',              val: sk.databases    },
-    { icon: 'fa-tools',     label: 'Tools & Technologies',  val: sk.tools        },
-    { icon: 'fa-lightbulb', label: 'Core Concepts',         val: sk.coreConcepts },
+    { icon: 'fa-code', label: 'Programming Languages', val: sk.langs },
+    { icon: 'fa-dragon', label: 'Python Frameworks', val: sk.frameworks },
+    { icon: 'fa-desktop', label: 'Frontend Technologies', val: sk.frontendTech },
+    { icon: 'fa-server', label: 'Backend Technologies', val: sk.backendTech },
+    { icon: 'fa-database', label: 'Database', val: sk.databases },
+    { icon: 'fa-tools', label: 'Tools & Technologies', val: sk.tools },
+    { icon: 'fa-lightbulb', label: 'Core Concepts', val: sk.coreConcepts },
   ].filter(r => r.val);
 
   const skillsHTML = skillRows.map(r => `
@@ -1039,9 +1076,10 @@ function buildClassicTemplate(d) {
   let certHTML = '';
   const validCerts = (certificates || []).filter(c => c && c.name);
   if (validCerts.length > 0) {
-    const certItems = validCerts.map(c =>
-      `<li>${c.name}${c.issuer ? ` – ${c.issuer}` : ''}</li>`
-    );
+    const certItems = validCerts.map(c => {
+      const issuer = c.org || c.issuer || '';
+      return `<li>${c.name}${issuer ? ` – ${issuer}` : ''}</li>`;
+    });
     const half = Math.ceil(certItems.length / 2);
     const col1 = certItems.slice(0, half).join('');
     const col2 = certItems.slice(half).join('');
@@ -1054,25 +1092,26 @@ function buildClassicTemplate(d) {
   if (validProjs.length > 0) {
     projHTML = validProjs.map(pr => {
       const tech = pr.tech ? pr.tech.split(',').map(t => t.trim()).filter(Boolean).join(' | ') : '';
-      const dur  = pr.duration || '';
+      const dur = pr.duration || '';
       return `<div class="tc-proj-item">
         <div class="tc-proj-head">
           <span class="tc-proj-name">${pr.name}</span>
           ${dur ? `<span class="tc-proj-dates">${dur}</span>` : ''}
         </div>
         ${pr.desc ? `<div class="tc-proj-desc">${pr.desc}</div>` : ''}
-        ${tech    ? `<div class="tc-proj-tech"><strong>Technologies:</strong> ${tech}</div>` : ''}
+        ${tech ? `<div class="tc-proj-tech"><strong>Technologies:</strong> ${tech}</div>` : ''}
       </div>`;
     }).join('');
   }
 
-  // ---- Bottom 4-column box (only user data, hide col if empty) ----
-  const achItems  = (achievements || []).filter(Boolean);
-  const softItems = sk.soft      ? sk.soft.split(',').map(s => s.trim()).filter(Boolean) : [];
-  const coreItems = sk.coreConcepts ? sk.coreConcepts.split(',').map(s => s.trim()).filter(Boolean) : [];
-  const langItems = sk.languages ? sk.languages.split(',').map(s => s.trim()).filter(Boolean) : [];
+  // ---- Bottom 5-column box (only user data, hide col if empty) ----
+  const achItems   = (achievements || []).filter(Boolean);
+  const softItems  = sk.soft ? sk.soft.split(',').map(s => s.trim()).filter(Boolean) : [];
+  const coreItems  = sk.coreConcepts ? sk.coreConcepts.split(',').map(s => s.trim()).filter(Boolean) : [];
+  const langItems  = sk.languages ? sk.languages.split(',').map(s => s.trim()).filter(Boolean) : [];
+  const extraItems = extraCurricular ? extraCurricular.split(/,|\n/).map(s => s.trim()).filter(Boolean) : [];
 
-  const hasBottomBox = achItems.length || softItems.length || coreItems.length || langItems.length;
+  const hasBottomBox = achItems.length || softItems.length || coreItems.length || langItems.length || extraItems.length;
 
   const bottomBoxHTML = hasBottomBox ? `
     <div class="tc-bottom-grid">
@@ -1092,25 +1131,26 @@ function buildClassicTemplate(d) {
         <div class="tc-col-head"><i class="fa fa-globe"></i> LANGUAGES</div>
         <ul class="tc-bullet-list">${langItems.map(s => `<li>${s}</li>`).join('')}</ul>
       </div>` : ''}
+      ${extraItems.length ? `<div class="tc-bottom-col">
+        <div class="tc-col-head"><i class="fa fa-running"></i> EXTRA CURRICULAR</div>
+        <ul class="tc-bullet-list">${extraItems.map(s => `<li>${s}</li>`).join('')}</ul>
+      </div>` : ''}
     </div>` : '';
 
   return `<div class="tmpl-classic">
     <!-- HEADER -->
-    <div class="tc-header">
-      ${p.name  ? `<div class="tc-name">${p.name}</div>`   : '<div class="tc-name tc-placeholder">Your Full Name</div>'}
+    ${hasHeader ? `<div class="tc-header">
+      ${p.name ? `<div class="tc-name">${p.name}</div>` : ''}
       ${p.title ? `<div class="tc-title">${p.title}</div>` : ''}
-      <div class="tc-contact">
-        ${p.email    ? `<span>✉ ${p.email}</span>`    : ''}
-        ${p.phone    ? `<span>📞 ${p.phone}</span>`    : ''}
-        ${p.github   ? `<span>⌥ ${p.github}</span>`   : ''}
-        ${p.linkedin ? `<span>🔗 ${p.linkedin}</span>` : ''}
-        ${p.location ? `<span>📍 ${p.location}</span>` : ''}
-      </div>
-    </div>
+      ${contactItems.length ? `<div class="tc-contact">${contactItems.join('<span class="tc-sep">|</span>')}</div>` : ''}
+    </div>` : ''}
 
     <div class="tc-body">
       <!-- CAREER OBJECTIVE -->
-      ${p.summary ? `${secHead('fa-bullseye', 'CAREER OBJECTIVE')}<p class="tc-objective">${p.summary}</p>` : ''}
+      ${p.summary ? `${secHead('fa-user', 'CAREER OBJECTIVE')}<p class="tc-objective">${p.summary}</p>` : ''}
+
+      <!-- EXPERIENCE -->
+      ${expHTML ? `${secHead('fa-briefcase', 'EXPERIENCE')}<div class="tc-exp-block">${expHTML}</div>` : ''}
 
       <!-- EDUCATION -->
       ${eduHTML ? `${secHead('fa-graduation-cap', 'EDUCATION')}<div class="tc-edu-block">${eduHTML}</div>` : ''}
@@ -1124,7 +1164,7 @@ function buildClassicTemplate(d) {
       <!-- PROJECTS -->
       ${projHTML ? `${secHead('fa-project-diagram', 'PROJECTS')}<div class="tc-proj-block">${projHTML}</div>` : ''}
 
-      <!-- BOTTOM 4-COLUMN BOX -->
+      <!-- BOTTOM 5-COLUMN BOX -->
       ${bottomBoxHTML}
 
       <!-- DECLARATION -->
@@ -1154,14 +1194,14 @@ function calculateATS(data) {
   const { personal: p, skills: sk, experience, education, achievements, projects, certificates } = data;
 
   const checks = [
-    { label: 'Contact Info',     score: (p.email && p.phone && p.location) ? 100 : (p.email || p.phone) ? 60 : 0, color: '#34d399' },
-    { label: 'Summary/Objective',score: p.summary?.length > 50 ? 100 : p.summary?.length > 10 ? 60 : 0, color: '#4f8ef7' },
-    { label: 'Work Experience',  score: experience.filter(e => e?.title).length > 0 ? (experience.filter(e => e?.desc?.length > 30).length > 0 ? 100 : 70) : 0, color: '#a78bfa' },
-    { label: 'Education',        score: education.filter(e => e?.school).length > 0 ? 100 : 0, color: '#fb923c' },
+    { label: 'Contact Info', score: (p.email && p.phone && p.location) ? 100 : (p.email || p.phone) ? 60 : 0, color: '#34d399' },
+    { label: 'Summary/Objective', score: p.summary?.length > 50 ? 100 : p.summary?.length > 10 ? 60 : 0, color: '#4f8ef7' },
+    { label: 'Work Experience', score: experience.filter(e => e?.title).length > 0 ? (experience.filter(e => e?.desc?.length > 30).length > 0 ? 100 : 70) : 0, color: '#a78bfa' },
+    { label: 'Education', score: education.filter(e => e?.school).length > 0 ? 100 : 0, color: '#fb923c' },
     { label: 'Technical Skills', score: [sk.langs, sk.frameworks, sk.tools].filter(Boolean).length > 1 ? 100 : [sk.langs, sk.frameworks, sk.tools].filter(Boolean).length > 0 ? 60 : 0, color: '#22d3ee' },
-    { label: 'Keywords/Impact',  score: experience.some(e => /\d+%|\d+ (users|clients|team|projects|million)/i.test(e?.desc || '')) ? 100 : achievements.length > 0 ? 60 : 0, color: '#fbbf24' },
-    { label: 'Achievements',     score: achievements.filter(Boolean).length > 0 ? 100 : 0, color: '#f472b6' },
-    { label: 'Certifications',   score: certificates.filter(c => c?.name).length > 0 ? 100 : 30, color: '#60a5fa' },
+    { label: 'Keywords/Impact', score: experience.some(e => /\d+%|\d+ (users|clients|team|projects|million)/i.test(e?.desc || '')) ? 100 : achievements.length > 0 ? 60 : 0, color: '#fbbf24' },
+    { label: 'Achievements', score: achievements.filter(Boolean).length > 0 ? 100 : 0, color: '#f472b6' },
+    { label: 'Certifications', score: certificates.filter(c => c?.name).length > 0 ? 100 : 30, color: '#60a5fa' },
   ];
 
   const total = Math.round(checks.reduce((s, c) => s + c.score, 0) / checks.length);
@@ -1294,16 +1334,16 @@ function applyAiResult() {
     const lines = result.split('\n');
     lines.forEach(line => {
       if (/programming|language/i.test(line)) {
-        const skills = line.replace(/.*?:/,'').trim();
+        const skills = line.replace(/.*?:/, '').trim();
         if (skills) document.getElementById('prog-langs').value = skills;
       } else if (/framework|library/i.test(line)) {
-        const skills = line.replace(/.*?:/,'').trim();
+        const skills = line.replace(/.*?:/, '').trim();
         if (skills) document.getElementById('frameworks').value = skills;
       } else if (/tool|technology/i.test(line)) {
-        const skills = line.replace(/.*?:/,'').trim();
+        const skills = line.replace(/.*?:/, '').trim();
         if (skills) document.getElementById('tools').value = skills;
       } else if (/database/i.test(line)) {
-        const skills = line.replace(/.*?:/,'').trim();
+        const skills = line.replace(/.*?:/, '').trim();
         if (skills) document.getElementById('databases').value = skills;
       }
     });
@@ -1345,16 +1385,18 @@ function downloadPDF() {
 
   // Build a clean printable page
   const wrapper = document.getElementById('resumeWrapper').innerHTML;
+  const pageMargin = currentTemplate === 'classic' ? '6mm 8mm' : '12mm';
   const printWin = window.open('', '_blank', 'width=900,height=700');
   printWin.document.write(`<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
 <title>Resume - ${data.personal.name}</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Arial, sans-serif; }
-  @page { size: A4; margin: 12mm; }
+  @page { size: A4; margin: ${pageMargin}; }
   @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
   ${getTemplatePrintCSS()}
 </style>
@@ -1424,48 +1466,58 @@ function getTemplatePrintCSS() {
   .tmpl-bold .r-item-desc ul { padding-left:12px; margin-top:2px; }
   .tmpl-bold .skill-tag { display:inline-block; padding:2px 7px; background:#1a1a2e; border-radius:3px; font-size:0.68rem; color:#f7c948; margin:2px; }
   .tmpl-bold .r-summary { font-size:0.78rem; color:#333; line-height:1.5; margin-bottom:12px; }
-  .tmpl-classic { font-family: Arial, sans-serif; color: #1f2937; }
-  .tmpl-classic .tc-header { background:#0f2b5c; padding:18px 24px 14px; text-align:center; }
-  .tmpl-classic .tc-name { font-size:1.7rem; font-weight:900; color:#fff; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:4px; }
-  .tmpl-classic .tc-title { font-size:0.9rem; font-weight:600; color:#a8c4f0; margin-bottom:10px; }
-  .tmpl-classic .tc-contact { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; font-size:0.72rem; color:#d0dff8; }
-  .tmpl-classic .tc-body { padding:10px 18px 14px; }
-  .tmpl-classic .tc-sec-head { display:flex; align-items:center; gap:8px; margin:12px 0 6px; }
-  .tmpl-classic .tc-sec-icon { background:#0f2b5c; color:#fff; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.65rem; flex-shrink:0; }
-  .tmpl-classic .tc-sec-title { font-size:0.78rem; font-weight:800; color:#0f2b5c; text-transform:uppercase; letter-spacing:0.06em; white-space:nowrap; }
-  .tmpl-classic .tc-sec-line { flex:1; height:2px; background:#0f2b5c; }
-  .tmpl-classic .tc-objective { font-size:0.73rem; color:#333; line-height:1.6; margin-bottom:4px; }
-  .tmpl-classic .tc-edu-block { margin-bottom:4px; }
-  .tmpl-classic .tc-edu-item { margin-bottom:8px; }
-  .tmpl-classic .tc-edu-row1 { display:flex; justify-content:space-between; font-size:0.76rem; font-weight:700; color:#1a1a2e; }
+  .tmpl-classic { font-family: Arial, sans-serif; color: #1f2937; background:#fff; }
+  .tmpl-classic .tc-header { background:#fff; padding:8px 16px 6px; text-align:center; }
+  .tmpl-classic .tc-name { font-size:1.55rem; font-weight:900; color:#0f2b5c; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:2px; }
+  .tmpl-classic .tc-title { font-size:0.84rem; font-weight:600; color:#0f2b5c; margin-bottom:5px; }
+  .tmpl-classic .tc-contact { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 7px; font-size:0.65rem; color:#1f2937; }
+  .tmpl-classic .tc-contact i { color:#0f2b5c; margin-right:2px; }
+  .tmpl-classic .tc-sep { color:#94a3b8; }
+  .tmpl-classic .tc-body { padding:4px 12px 8px; }
+  .tmpl-classic .tc-sec-head { display:flex; align-items:center; gap:6px; margin:7px 0 4px; }
+  .tmpl-classic .tc-sec-icon { background:#0f2b5c; color:#fff; width:19px; height:19px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.58rem; flex-shrink:0; }
+  .tmpl-classic .tc-sec-title { font-size:0.74rem; font-weight:800; color:#0f2b5c; text-transform:uppercase; letter-spacing:0.05em; white-space:nowrap; }
+  .tmpl-classic .tc-sec-line { flex:1; height:1.8px; background:#0f2b5c; }
+  .tmpl-classic .tc-objective { font-size:0.68rem; color:#333; line-height:1.4; margin-bottom:2px; }
+  .tmpl-classic .tc-exp-block { margin-bottom:2px; }
+  .tmpl-classic .tc-exp-item { margin-bottom:5px; page-break-inside:avoid; }
+  .tmpl-classic .tc-exp-role { font-weight:700; color:#0f2b5c; }
+  .tmpl-classic .tc-exp-desc { font-size:0.67rem; color:#333; line-height:1.35; margin-top:1px; }
+  .tmpl-classic .tc-exp-bullets { list-style:disc; padding-left:15px; font-size:0.66rem; color:#333; margin-top:1px; }
+  .tmpl-classic .tc-exp-bullets li { line-height:1.3; margin-bottom:1px; }
+  .tmpl-classic .tc-edu-block { margin-bottom:2px; }
+  .tmpl-classic .tc-edu-item { margin-bottom:5px; page-break-inside:avoid; }
+  .tmpl-classic .tc-edu-row1 { display:flex; justify-content:space-between; font-size:0.7rem; font-weight:700; color:#1a1a2e; }
   .tmpl-classic .tc-edu-school { font-weight:700; }
-  .tmpl-classic .tc-edu-dates { color:#555; }
-  .tmpl-classic .tc-edu-loc { color:#555; }
-  .tmpl-classic .tc-edu-deg { font-size:0.72rem; color:#333; }
-  .tmpl-classic .tc-edu-grade { font-size:0.72rem; font-weight:700; color:#0f2b5c; }
-  .tmpl-classic .tc-skills-table { margin-bottom:4px; }
-  .tmpl-classic .tc-skills-row { display:flex; align-items:flex-start; gap:4px; font-size:0.71rem; padding:2px 0; border-bottom:1px dotted #e2e8f0; }
-  .tmpl-classic .tc-skill-icon { color:#0f2b5c; width:16px; text-align:center; flex-shrink:0; margin-top:2px; }
-  .tmpl-classic .tc-skill-label { font-weight:700; min-width:160px; color:#1a1a2e; }
+  .tmpl-classic .tc-edu-dates { color:#555; font-weight:400; }
+  .tmpl-classic .tc-edu-loc { color:#555; font-weight:400; }
+  .tmpl-classic .tc-edu-deg { font-size:0.67rem; color:#333; }
+  .tmpl-classic .tc-edu-grade { font-size:0.67rem; font-weight:700; color:#0f2b5c; }
+  .tmpl-classic .tc-skills-table { margin-bottom:2px; }
+  .tmpl-classic .tc-skills-row { display:flex; align-items:flex-start; gap:4px; font-size:0.66rem; padding:1.5px 0; border-bottom:1px dotted #e2e8f0; }
+  .tmpl-classic .tc-skill-icon { color:#0f2b5c; width:15px; text-align:center; flex-shrink:0; margin-top:1px; }
+  .tmpl-classic .tc-skill-label { font-weight:700; min-width:142px; color:#1a1a2e; }
   .tmpl-classic .tc-skill-colon { color:#333; }
-  .tmpl-classic .tc-skill-val { color:#333; flex:1; line-height:1.4; }
-  .tmpl-classic .tc-cert-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; font-size:0.71rem; margin-bottom:4px; }
-  .tmpl-classic .tc-cert-grid ul { list-style:disc; padding-left:16px; }
-  .tmpl-classic .tc-cert-grid li { margin-bottom:3px; color:#333; }
-  .tmpl-classic .tc-proj-block { margin-bottom:4px; }
-  .tmpl-classic .tc-proj-item { margin-bottom:8px; padding-bottom:6px; border-bottom:1px dotted #d1d5db; }
+  .tmpl-classic .tc-skill-val { color:#333; flex:1; line-height:1.32; }
+  .tmpl-classic .tc-cert-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; font-size:0.66rem; margin-bottom:2px; }
+  .tmpl-classic .tc-cert-grid ul { list-style:disc; padding-left:14px; }
+  .tmpl-classic .tc-cert-grid li { margin-bottom:2px; color:#333; line-height:1.3; }
+  .tmpl-classic .tc-proj-block { margin-bottom:2px; }
+  .tmpl-classic .tc-proj-item { margin-bottom:5px; padding-bottom:4px; border-bottom:1px dotted #d1d5db; page-break-inside:avoid; }
+  .tmpl-classic .tc-proj-item:last-child { border-bottom:none; padding-bottom:0; }
   .tmpl-classic .tc-proj-head { display:flex; justify-content:space-between; align-items:baseline; }
-  .tmpl-classic .tc-proj-name { font-size:0.78rem; font-weight:700; color:#0f2b5c; }
-  .tmpl-classic .tc-proj-dates { font-size:0.68rem; color:#555; }
-  .tmpl-classic .tc-proj-desc { font-size:0.71rem; color:#333; line-height:1.4; margin:2px 0; }
-  .tmpl-classic .tc-proj-tech { font-size:0.68rem; color:#0f2b5c; }
-  .tmpl-classic .tc-bottom-grid { display:grid; grid-template-columns:repeat(4,1fr); border:1.5px solid #0f2b5c; border-radius:4px; overflow:hidden; margin-top:12px; }
-  .tmpl-classic .tc-bottom-col { padding:8px 10px; border-right:1px solid #0f2b5c; }
+  .tmpl-classic .tc-proj-name { font-size:0.72rem; font-weight:700; color:#0f2b5c; }
+  .tmpl-classic .tc-proj-dates { font-size:0.64rem; color:#555; }
+  .tmpl-classic .tc-proj-desc { font-size:0.66rem; color:#333; line-height:1.32; margin:1px 0; }
+  .tmpl-classic .tc-proj-tech { font-size:0.64rem; color:#0f2b5c; }
+  .tmpl-classic .tc-proj-tech strong { color:#1a1a2e; }
+  .tmpl-classic .tc-bottom-grid { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); border:1.5px solid #0f2b5c; border-radius:4px; overflow:hidden; margin-top:7px; page-break-inside:avoid; }
+  .tmpl-classic .tc-bottom-col { padding:5px 7px; border-right:1px solid #0f2b5c; }
   .tmpl-classic .tc-bottom-col:last-child { border-right:none; }
-  .tmpl-classic .tc-col-head { font-size:0.68rem; font-weight:800; color:#0f2b5c; text-transform:uppercase; margin-bottom:5px; letter-spacing:0.04em; }
-  .tmpl-classic .tc-bullet-list { list-style:disc; padding-left:14px; font-size:0.68rem; color:#333; }
-  .tmpl-classic .tc-bullet-list li { margin-bottom:2px; line-height:1.3; }
-  .tmpl-classic .tc-declaration { font-size:0.7rem; color:#333; padding:7px 0 0; border-top:1px solid #c9d6e8; margin-top:10px; }
+  .tmpl-classic .tc-col-head { font-size:0.6rem; font-weight:800; color:#0f2b5c; text-transform:uppercase; margin-bottom:3px; letter-spacing:0.03em; }
+  .tmpl-classic .tc-bullet-list { list-style:disc; padding-left:12px; font-size:0.6rem; color:#333; }
+  .tmpl-classic .tc-bullet-list li { margin-bottom:1.5px; line-height:1.25; }
+  .tmpl-classic .tc-declaration { font-size:0.65rem; color:#333; padding:5px 0 0; border-top:1px solid #c9d6e8; margin-top:6px; page-break-inside:avoid; }
   `;
 }
 
@@ -1516,30 +1568,30 @@ function firebaseIncrResume() {
   if (window._useFirebase && window._firebaseDB) {
     import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js")
       .then(({ runTransaction }) => {
-        runTransaction(window._firebaseRef(window._firebaseDB, 'stats/resumes'), n => (n||0)+1);
+        runTransaction(window._firebaseRef(window._firebaseDB, 'stats/resumes'), n => (n || 0) + 1);
       });
   } else {
     // fallback localStorage
-    const n = parseInt(localStorage.getItem('rai_resumes')||'0') + 1;
+    const n = parseInt(localStorage.getItem('rai_resumes') || '0') + 1;
     localStorage.setItem('rai_resumes', n);
   }
 }
 
 // ── Override existing incrementResumeCount to also use Firebase ──
-const _oldIncrement = window.incrementResumeCount || function(){};
-window.incrementResumeCount = function() {
+const _oldIncrement = window.incrementResumeCount || function () { };
+window.incrementResumeCount = function () {
   _oldIncrement();
   firebaseIncrResume();
 };
 
 // ── AI PANEL OPEN / CLOSE ──
 const _panelTitles = {
-  summary:   '✍ AI Summary Writer',
-  jd:        '🎯 Job Description Matcher',
-  cover:     '✉ Cover Letter Generator',
+  summary: '✍ AI Summary Writer',
+  jd: '🎯 Job Description Matcher',
+  cover: '✉ Cover Letter Generator',
   interview: '💬 Interview Prep',
-  roast:     '🔥 Resume Roast',
-  linkedin:  '💼 LinkedIn Optimizer',
+  roast: '🔥 Resume Roast',
+  linkedin: '💼 LinkedIn Optimizer',
 };
 
 function openAIPanel(tab) {
@@ -1641,9 +1693,9 @@ async function runAITool(type) {
   let prompt = '';
   try {
     if (type === 'summary') {
-      const role   = v('ai-role')       || v('jobTitle') || 'professional';
-      const yoe    = v('ai-yoe')        || '';
-      const skills = v('ai-skills-hint')|| [v('prog-langs'), v('frameworks')].filter(Boolean).join(', ');
+      const role = v('ai-role') || v('jobTitle') || 'professional';
+      const yoe = v('ai-yoe') || '';
+      const skills = v('ai-skills-hint') || [v('prog-langs'), v('frameworks')].filter(Boolean).join(', ');
       prompt = `Write a powerful, ATS-optimized professional resume summary (3-4 sentences, 80-100 words).
 Name: ${v('fullName') || 'the candidate'}
 Role: ${role}
@@ -1681,8 +1733,8 @@ TOP 3 IMPROVEMENTS:
 
     } else if (type === 'cover') {
       const company = v('cl-company') || 'the company';
-      const role    = v('cl-role')    || v('jobTitle') || 'the role';
-      const extra   = v('cl-extra')   || '';
+      const role = v('cl-role') || v('jobTitle') || 'the role';
+      const extra = v('cl-extra') || '';
       prompt = `Write a professional, personalized cover letter.
 Applicant: ${v('fullName')}
 Role: ${role} at ${company}
@@ -1692,8 +1744,8 @@ Extra notes: ${extra}
 Return ONLY the letter text.`;
 
     } else if (type === 'interview') {
-      const role  = v('int-role')  || v('jobTitle') || 'Software Engineer';
-      const itype = v('int-type')  || 'Technical';
+      const role = v('int-role') || v('jobTitle') || 'Software Engineer';
+      const itype = v('int-type') || 'Technical';
       const level = v('int-level') || 'Entry Level';
       prompt = `Generate 8 realistic ${itype} interview questions for a ${role} at ${level} level.
 Based on this resume: ${resumeText}
@@ -1717,7 +1769,7 @@ Be direct, specific, and actionable.`;
 
     } else if (type === 'linkedin') {
       const industry = v('li-industry') || 'tech';
-      const goal     = v('li-goal')     || 'Get recruiter attention';
+      const goal = v('li-goal') || 'Get recruiter attention';
       prompt = `Create optimised LinkedIn content.
 Person: ${v('fullName')}, ${v('jobTitle')}
 Industry: ${industry}
@@ -1767,8 +1819,8 @@ function renderJDScore(text) {
   const score = scoreMatch ? parseInt(scoreMatch[1]) : 0;
   const color = score >= 70 ? '#34d399' : score >= 50 ? '#fbbf24' : '#f87171';
 
-  const matchLines   = (text.match(/STRONG MATCHES[\s\S]*?(?=MISSING|$)/)?.[0] || '').split('\n').filter(l => l.trim().startsWith('-')).map(l => l.replace(/^-\s*/,'').trim());
-  const missingLines = (text.match(/MISSING KEYWORDS[\s\S]*?(?=TOP 3|$)/)?.[0] || '').split('\n').filter(l => l.trim().startsWith('-')).map(l => l.replace(/^-\s*/,'').trim());
+  const matchLines = (text.match(/STRONG MATCHES[\s\S]*?(?=MISSING|$)/)?.[0] || '').split('\n').filter(l => l.trim().startsWith('-')).map(l => l.replace(/^-\s*/, '').trim());
+  const missingLines = (text.match(/MISSING KEYWORDS[\s\S]*?(?=TOP 3|$)/)?.[0] || '').split('\n').filter(l => l.trim().startsWith('-')).map(l => l.replace(/^-\s*/, '').trim());
 
   const ui = document.getElementById('jd-score-ui');
   ui.innerHTML = `
@@ -1825,18 +1877,18 @@ document.addEventListener('keydown', e => {
    ============================================================ */
 
 // ── STATE ──
-let _companyData    = {};   // stores AI fetched company info
-let _pdfText        = '';   // stores extracted PDF text
+let _companyData = {};   // stores AI fetched company info
+let _pdfText = '';   // stores extracted PDF text
 let _companyResults = {};   // stores all 4 AI result sections
 
 // ── STEP 1: Search Company Requirements ──
 async function companyStep1() {
   const company = document.getElementById('company-name')?.value.trim();
-  const role    = document.getElementById('company-role')?.value.trim();
-  const level   = document.getElementById('company-level')?.value;
+  const role = document.getElementById('company-role')?.value.trim();
+  const level = document.getElementById('company-level')?.value;
 
   if (!company) { showToast('⚠️ Please enter a company name!'); return; }
-  if (!role)    { showToast('⚠️ Please enter the job role!');   return; }
+  if (!role) { showToast('⚠️ Please enter the job role!'); return; }
 
   _companyData = { company, role, level };
 
@@ -1864,16 +1916,16 @@ function handlePDFUpload(event) {
   if (!file) return;
 
   document.getElementById('pdfStatus').style.display = 'flex';
-  document.getElementById('pdfFileName').textContent  = file.name;
+  document.getElementById('pdfFileName').textContent = file.name;
   document.getElementById('analyseBtn').style.display = 'block';
 
   // Read PDF as text using FileReader
   const reader = new FileReader();
-  reader.onload = async function(e) {
+  reader.onload = async function (e) {
     try {
       // Try to extract text from PDF using a simple approach
       const arrayBuffer = e.target.result;
-      const uint8Array  = new Uint8Array(arrayBuffer);
+      const uint8Array = new Uint8Array(arrayBuffer);
       let text = '';
 
       // Extract readable text from PDF bytes
@@ -1885,16 +1937,16 @@ function handlePDFUpload(event) {
 
       // Clean up extracted text
       text = text.replace(/[^\x20-\x7E\n]/g, ' ')
-                 .replace(/ {3,}/g, ' ')
-                 .replace(/\n{3,}/g, '\n\n')
-                 .trim();
+        .replace(/ {3,}/g, ' ')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
 
       // Keep only meaningful parts (skip PDF metadata)
       const lines = text.split('\n').filter(l => l.trim().length > 3);
       _pdfText = lines.join('\n').substring(0, 4000);
 
       showToast('✅ Resume PDF loaded successfully!');
-    } catch(err) {
+    } catch (err) {
       _pdfText = '';
       showToast('⚠️ Could not read PDF text. Using form data instead.');
     }
@@ -1907,7 +1959,7 @@ function handlePDFUpload(event) {
 
 function setupDragDrop() {
   const area = document.getElementById('pdfUploadArea');
-  area.addEventListener('dragover',  e => { e.preventDefault(); area.classList.add('dragover'); });
+  area.addEventListener('dragover', e => { e.preventDefault(); area.classList.add('dragover'); });
   area.addEventListener('dragleave', () => area.classList.remove('dragover'));
   area.addEventListener('drop', e => {
     e.preventDefault();
@@ -1944,7 +1996,7 @@ async function runCompanyAnalysis(resumeContent) {
   document.getElementById('cstep-3').style.gap = '12px';
 
   document.getElementById('dt-company').style.display = 'flex';
-  document.getElementById('resultTabs').style.display  = 'none';
+  document.getElementById('resultTabs').style.display = 'none';
   document.getElementById('resultActions').style.display = 'none';
 
   const thinkMsg = document.getElementById('company-think-msg');
@@ -2078,13 +2130,13 @@ Gap analysis: [what they need to add]`;
     renderLanguages(langsResult);
 
     // Show results
-    document.getElementById('dt-company').style.display  = 'none';
-    document.getElementById('resultTabs').style.display  = 'flex';
+    document.getElementById('dt-company').style.display = 'none';
+    document.getElementById('resultTabs').style.display = 'flex';
     document.getElementById('resultActions').style.display = 'flex';
     showResultTab('req');
     showToast(`✅ ${company} analysis complete!`);
 
-  } catch(err) {
+  } catch (err) {
     document.getElementById('dt-company').style.display = 'none';
     document.getElementById('do-req').textContent =
       `⚠️ AI not connected.\n\nTo enable Company Intelligence:\n1. Get API key at console.anthropic.com\n2. Set up backend proxy\n3. See README.md\n\nThis feature needs Claude AI to fetch live company data.`;
@@ -2124,24 +2176,24 @@ function renderSkillGap(text) {
 
 // ── RENDER LANGUAGE TAGS ──
 function renderLanguages(text) {
-  const mustLine  = text.match(/MUST_HAVE:\s*([^\n]+)/)?.[1] || '';
-  const goodLine  = text.match(/GOOD_TO_HAVE:\s*([^\n]+)/)?.[1] || '';
+  const mustLine = text.match(/MUST_HAVE:\s*([^\n]+)/)?.[1] || '';
+  const goodLine = text.match(/GOOD_TO_HAVE:\s*([^\n]+)/)?.[1] || '';
   const bonusLine = text.match(/BONUS:\s*([^\n]+)/)?.[1] || '';
 
-  const mustLangs  = mustLine.split(',').map(s => s.trim()).filter(Boolean);
-  const goodLangs  = goodLine.split(',').map(s => s.trim()).filter(Boolean);
+  const mustLangs = mustLine.split(',').map(s => s.trim()).filter(Boolean);
+  const goodLangs = goodLine.split(',').map(s => s.trim()).filter(Boolean);
   const bonusLangs = bonusLine.split(',').map(s => s.trim()).filter(Boolean);
 
   const langIcons = {
-    'Python':'🐍','JavaScript':'⚡','TypeScript':'🔷','Java':'☕','C++':'⚙️',
-    'Go':'🐹','Rust':'🦀','SQL':'🗄️','HTML':'🌐','CSS':'🎨','React':'⚛️',
-    'Node.js':'💚','Swift':'🍎','Kotlin':'🎯','PHP':'🐘','Ruby':'💎',
-    'C#':'🔵','Scala':'♾️','R':'📊','MATLAB':'📐','Dart':'🎯','Flutter':'💙',
+    'Python': '🐍', 'JavaScript': '⚡', 'TypeScript': '🔷', 'Java': '☕', 'C++': '⚙️',
+    'Go': '🐹', 'Rust': '🦀', 'SQL': '🗄️', 'HTML': '🌐', 'CSS': '🎨', 'React': '⚛️',
+    'Node.js': '💚', 'Swift': '🍎', 'Kotlin': '🎯', 'PHP': '🐘', 'Ruby': '💎',
+    'C#': '🔵', 'Scala': '♾️', 'R': '📊', 'MATLAB': '📐', 'Dart': '🎯', 'Flutter': '💙',
   };
 
   let html = '';
-  mustLangs.forEach(l  => { const icon = langIcons[l] || '💻'; html += `<span class="lang-tag must"><span>${icon}</span> ${l} <span class="lt-badge">MUST</span></span>`; });
-  goodLangs.forEach(l  => { const icon = langIcons[l] || '💻'; html += `<span class="lang-tag good"><span>${icon}</span> ${l} <span class="lt-badge">GOOD</span></span>`; });
+  mustLangs.forEach(l => { const icon = langIcons[l] || '💻'; html += `<span class="lang-tag must"><span>${icon}</span> ${l} <span class="lt-badge">MUST</span></span>`; });
+  goodLangs.forEach(l => { const icon = langIcons[l] || '💻'; html += `<span class="lang-tag good"><span>${icon}</span> ${l} <span class="lt-badge">GOOD</span></span>`; });
   bonusLangs.forEach(l => { const icon = langIcons[l] || '💻'; html += `<span class="lang-tag bonus"><span>${icon}</span> ${l} <span class="lt-badge">BONUS</span></span>`; });
 
   document.getElementById('langTags').innerHTML = html;
@@ -2220,10 +2272,10 @@ ${_companyResults.langs || 'Not generated'}
 `.trim();
 
   const blob = new Blob([report], { type: 'text/plain' });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href     = url;
-  a.download = `${company.replace(/\s+/g,'_')}_Career_Report.txt`;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${company.replace(/\s+/g, '_')}_Career_Report.txt`;
   a.click();
   URL.revokeObjectURL(url);
   showToast('📄 Report downloaded!');
@@ -2235,11 +2287,11 @@ function resetCompanyTool() {
   document.getElementById('cstep-1').style.display = 'flex';
   document.getElementById('cstep-2').style.display = 'none';
   document.getElementById('cstep-3').style.display = 'none';
-  document.getElementById('resultTabs').style.display    = 'none';
+  document.getElementById('resultTabs').style.display = 'none';
   document.getElementById('resultActions').style.display = 'none';
-  document.getElementById('dt-company').style.display    = 'none';
-  document.getElementById('pdfStatus').style.display     = 'none';
-  document.getElementById('analyseBtn').style.display    = 'none';
+  document.getElementById('dt-company').style.display = 'none';
+  document.getElementById('pdfStatus').style.display = 'none';
+  document.getElementById('analyseBtn').style.display = 'none';
   document.getElementById('company-name').value = '';
   document.getElementById('company-role').value = '';
   _pdfText = '';
@@ -2247,37 +2299,37 @@ function resetCompanyTool() {
 /* ════════════════════════════════════════════════════
    FEATURE 1 — PROFILE PHOTO UPLOAD
    ════════════════════════════════════════════════════ */
- 
+
 let _userPhoto = null; // stores base64 photo string
- 
+
 function handlePhotoUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
- 
+
   // Validate size (max 2MB)
   if (file.size > 2 * 1024 * 1024) {
     showToast('⚠️ Photo must be under 2MB!');
     return;
   }
- 
+
   const reader = new FileReader();
-  reader.onload = function(e) {
+  reader.onload = function (e) {
     _userPhoto = e.target.result;
- 
+
     // Update preview circle
     const preview = document.getElementById('photoPreview');
     preview.innerHTML = `<img src="${_userPhoto}" alt="Profile"/>`;
- 
+
     // Show remove button
     document.getElementById('photoRemoveBtn').style.display = 'inline-flex';
- 
+
     // Update live resume preview
     updatePreview();
     showToast('✅ Photo added to resume!');
   };
   reader.readAsDataURL(file);
 }
- 
+
 function removePhoto() {
   _userPhoto = null;
   const preview = document.getElementById('photoPreview');
@@ -2287,7 +2339,7 @@ function removePhoto() {
   updatePreview();
   showToast('Photo removed');
 }
- 
+
 // ADD photo to resume templates
 // Find your buildCleanTemplate function
 // Inside the r-header div, replace name section with:
@@ -2295,7 +2347,7 @@ function buildPhotoHTML() {
   if (!_userPhoto) return '';
   return `<img src="${_userPhoto}" class="r-photo" alt="Profile Photo"/>`;
 }
- 
+
 // IMPORTANT: In your existing buildCleanTemplate function
 // Find the r-header section and update it like this:
 /*
@@ -2312,82 +2364,82 @@ function buildPhotoHTML() {
     ${_userPhoto ? `<img src="${_userPhoto}" class="r-photo" alt="Profile"/>` : ''}
   </div>
 */
- 
- 
+
+
 /* ════════════════════════════════════════════════════
    FEATURE 2 — IT KEYWORD DATABASE + SUGGESTER
    ════════════════════════════════════════════════════ */
- 
+
 const IT_KEYWORDS = {
   frontend: {
-    must:     ['HTML5','CSS3','JavaScript','React','Responsive Design','Git','REST APIs','TypeScript','Web Accessibility','Performance Optimization'],
-    good:     ['Vue.js','Angular','Next.js','Tailwind CSS','Webpack','Jest','GraphQL','Redux','SCSS','PWA'],
-    trending: ['React Server Components','Web Components','Micro Frontends','Edge Computing','AI Integration']
+    must: ['HTML5', 'CSS3', 'JavaScript', 'React', 'Responsive Design', 'Git', 'REST APIs', 'TypeScript', 'Web Accessibility', 'Performance Optimization'],
+    good: ['Vue.js', 'Angular', 'Next.js', 'Tailwind CSS', 'Webpack', 'Jest', 'GraphQL', 'Redux', 'SCSS', 'PWA'],
+    trending: ['React Server Components', 'Web Components', 'Micro Frontends', 'Edge Computing', 'AI Integration']
   },
   backend: {
-    must:     ['Node.js','Python','REST APIs','SQL','Authentication','Docker','Git','Microservices','Server Architecture','Database Design'],
-    good:     ['Express.js','Django','FastAPI','PostgreSQL','Redis','Kafka','RabbitMQ','Nginx','CI/CD','AWS'],
-    trending: ['Bun.js','Hono','tRPC','Serverless','Edge Functions','LLM Integration']
+    must: ['Node.js', 'Python', 'REST APIs', 'SQL', 'Authentication', 'Docker', 'Git', 'Microservices', 'Server Architecture', 'Database Design'],
+    good: ['Express.js', 'Django', 'FastAPI', 'PostgreSQL', 'Redis', 'Kafka', 'RabbitMQ', 'Nginx', 'CI/CD', 'AWS'],
+    trending: ['Bun.js', 'Hono', 'tRPC', 'Serverless', 'Edge Functions', 'LLM Integration']
   },
   fullstack: {
-    must:     ['React','Node.js','SQL','NoSQL','REST APIs','Git','Docker','TypeScript','Authentication','Deployment'],
-    good:     ['Next.js','GraphQL','Redis','AWS','MongoDB','PostgreSQL','Jest','Nginx','CI/CD','Microservices'],
-    trending: ['T3 Stack','tRPC','Prisma ORM','Vercel','Supabase','AI APIs']
+    must: ['React', 'Node.js', 'SQL', 'NoSQL', 'REST APIs', 'Git', 'Docker', 'TypeScript', 'Authentication', 'Deployment'],
+    good: ['Next.js', 'GraphQL', 'Redis', 'AWS', 'MongoDB', 'PostgreSQL', 'Jest', 'Nginx', 'CI/CD', 'Microservices'],
+    trending: ['T3 Stack', 'tRPC', 'Prisma ORM', 'Vercel', 'Supabase', 'AI APIs']
   },
   devops: {
-    must:     ['Docker','Kubernetes','CI/CD','Linux','AWS','Jenkins','Git','Shell Scripting','Monitoring','Infrastructure as Code'],
-    good:     ['Terraform','Ansible','Prometheus','Grafana','Helm','ArgoCD','Azure','GCP','ELK Stack','HashiCorp Vault'],
-    trending: ['Platform Engineering','GitOps','FinOps','Service Mesh','Chaos Engineering','AI Ops']
+    must: ['Docker', 'Kubernetes', 'CI/CD', 'Linux', 'AWS', 'Jenkins', 'Git', 'Shell Scripting', 'Monitoring', 'Infrastructure as Code'],
+    good: ['Terraform', 'Ansible', 'Prometheus', 'Grafana', 'Helm', 'ArgoCD', 'Azure', 'GCP', 'ELK Stack', 'HashiCorp Vault'],
+    trending: ['Platform Engineering', 'GitOps', 'FinOps', 'Service Mesh', 'Chaos Engineering', 'AI Ops']
   },
   datascience: {
-    must:     ['Python','Machine Learning','Pandas','NumPy','SQL','Data Visualization','Statistics','Scikit-learn','Jupyter','EDA'],
-    good:     ['TensorFlow','PyTorch','Matplotlib','Seaborn','Spark','Hadoop','Tableau','Power BI','Feature Engineering','A/B Testing'],
-    trending: ['LLMs','RAG','Vector Databases','MLOps','AutoML','Generative AI']
+    must: ['Python', 'Machine Learning', 'Pandas', 'NumPy', 'SQL', 'Data Visualization', 'Statistics', 'Scikit-learn', 'Jupyter', 'EDA'],
+    good: ['TensorFlow', 'PyTorch', 'Matplotlib', 'Seaborn', 'Spark', 'Hadoop', 'Tableau', 'Power BI', 'Feature Engineering', 'A/B Testing'],
+    trending: ['LLMs', 'RAG', 'Vector Databases', 'MLOps', 'AutoML', 'Generative AI']
   },
   ml: {
-    must:     ['Python','TensorFlow','PyTorch','Machine Learning','Deep Learning','NLP','Computer Vision','Model Deployment','MLOps','Git'],
-    good:     ['Hugging Face','BERT','Transformers','CUDA','Docker','FastAPI','Kubeflow','Feature Stores','Model Monitoring','AWS SageMaker'],
-    trending: ['LLM Fine-tuning','RAG Systems','Diffusion Models','Multimodal AI','AI Agents','RLHF']
+    must: ['Python', 'TensorFlow', 'PyTorch', 'Machine Learning', 'Deep Learning', 'NLP', 'Computer Vision', 'Model Deployment', 'MLOps', 'Git'],
+    good: ['Hugging Face', 'BERT', 'Transformers', 'CUDA', 'Docker', 'FastAPI', 'Kubeflow', 'Feature Stores', 'Model Monitoring', 'AWS SageMaker'],
+    trending: ['LLM Fine-tuning', 'RAG Systems', 'Diffusion Models', 'Multimodal AI', 'AI Agents', 'RLHF']
   },
   android: {
-    must:     ['Kotlin','Java','Android SDK','Jetpack Compose','REST APIs','Git','MVVM','Room Database','Material Design','Google Play'],
-    good:     ['Retrofit','Coroutines','Hilt/Dagger','Firebase','WorkManager','DataStore','Navigation Component','Unit Testing','CI/CD'],
-    trending: ['Compose Multiplatform','Kotlin Multiplatform','ML Kit','On-device AI','Wear OS']
+    must: ['Kotlin', 'Java', 'Android SDK', 'Jetpack Compose', 'REST APIs', 'Git', 'MVVM', 'Room Database', 'Material Design', 'Google Play'],
+    good: ['Retrofit', 'Coroutines', 'Hilt/Dagger', 'Firebase', 'WorkManager', 'DataStore', 'Navigation Component', 'Unit Testing', 'CI/CD'],
+    trending: ['Compose Multiplatform', 'Kotlin Multiplatform', 'ML Kit', 'On-device AI', 'Wear OS']
   },
   ios: {
-    must:     ['Swift','SwiftUI','UIKit','Xcode','REST APIs','Git','MVC/MVVM','Core Data','App Store','Auto Layout'],
-    good:     ['Combine','RxSwift','Core ML','ARKit','CloudKit','Firebase','TestFlight','Instruments','WidgetKit'],
-    trending: ['SwiftData','Swift Concurrency','Vision Framework','On-device LLMs','visionOS']
+    must: ['Swift', 'SwiftUI', 'UIKit', 'Xcode', 'REST APIs', 'Git', 'MVC/MVVM', 'Core Data', 'App Store', 'Auto Layout'],
+    good: ['Combine', 'RxSwift', 'Core ML', 'ARKit', 'CloudKit', 'Firebase', 'TestFlight', 'Instruments', 'WidgetKit'],
+    trending: ['SwiftData', 'Swift Concurrency', 'Vision Framework', 'On-device LLMs', 'visionOS']
   },
   cybersecurity: {
-    must:     ['Network Security','Penetration Testing','OWASP','Linux','Python','Firewalls','Incident Response','Vulnerability Assessment','Cryptography','SIEM'],
-    good:     ['Metasploit','Wireshark','Burp Suite','Nmap','Kali Linux','SOC Operations','Threat Intelligence','Zero Trust','ISO 27001','CISSP'],
-    trending: ['AI Security','Cloud Security','DevSecOps','Ransomware Defense','Supply Chain Security']
+    must: ['Network Security', 'Penetration Testing', 'OWASP', 'Linux', 'Python', 'Firewalls', 'Incident Response', 'Vulnerability Assessment', 'Cryptography', 'SIEM'],
+    good: ['Metasploit', 'Wireshark', 'Burp Suite', 'Nmap', 'Kali Linux', 'SOC Operations', 'Threat Intelligence', 'Zero Trust', 'ISO 27001', 'CISSP'],
+    trending: ['AI Security', 'Cloud Security', 'DevSecOps', 'Ransomware Defense', 'Supply Chain Security']
   },
   cloud: {
-    must:     ['AWS','Azure','GCP','Docker','Kubernetes','Terraform','Linux','Networking','Storage','IAM'],
-    good:     ['CloudFormation','Ansible','Prometheus','Grafana','Vault','Service Mesh','Multi-cloud','Cost Optimization','SLA Management'],
-    trending: ['FinOps','Sustainable Cloud','AI/ML on Cloud','Edge Computing','Confidential Computing']
+    must: ['AWS', 'Azure', 'GCP', 'Docker', 'Kubernetes', 'Terraform', 'Linux', 'Networking', 'Storage', 'IAM'],
+    good: ['CloudFormation', 'Ansible', 'Prometheus', 'Grafana', 'Vault', 'Service Mesh', 'Multi-cloud', 'Cost Optimization', 'SLA Management'],
+    trending: ['FinOps', 'Sustainable Cloud', 'AI/ML on Cloud', 'Edge Computing', 'Confidential Computing']
   },
   uiux: {
-    must:     ['Figma','User Research','Wireframing','Prototyping','Design Systems','Usability Testing','Information Architecture','Visual Design','Accessibility','Interaction Design'],
-    good:     ['Adobe XD','Sketch','After Effects','Motion Design','Design Tokens','HTML/CSS','A/B Testing','Analytics','Brand Design'],
-    trending: ['AI-assisted Design','Voice UI','AR/VR Design','Design for LLMs','Inclusive Design']
+    must: ['Figma', 'User Research', 'Wireframing', 'Prototyping', 'Design Systems', 'Usability Testing', 'Information Architecture', 'Visual Design', 'Accessibility', 'Interaction Design'],
+    good: ['Adobe XD', 'Sketch', 'After Effects', 'Motion Design', 'Design Tokens', 'HTML/CSS', 'A/B Testing', 'Analytics', 'Brand Design'],
+    trending: ['AI-assisted Design', 'Voice UI', 'AR/VR Design', 'Design for LLMs', 'Inclusive Design']
   },
   database: {
-    must:     ['SQL','MySQL','PostgreSQL','Database Design','Query Optimization','Indexing','Backup & Recovery','Stored Procedures','Data Modeling','Performance Tuning'],
-    good:     ['MongoDB','Redis','Oracle','Cassandra','Replication','Sharding','ETL','Data Warehousing','BI Tools','Cloud Databases'],
-    trending: ['Vector Databases','Time Series DB','Graph Databases','Distributed SQL','Database AI Assistants']
+    must: ['SQL', 'MySQL', 'PostgreSQL', 'Database Design', 'Query Optimization', 'Indexing', 'Backup & Recovery', 'Stored Procedures', 'Data Modeling', 'Performance Tuning'],
+    good: ['MongoDB', 'Redis', 'Oracle', 'Cassandra', 'Replication', 'Sharding', 'ETL', 'Data Warehousing', 'BI Tools', 'Cloud Databases'],
+    trending: ['Vector Databases', 'Time Series DB', 'Graph Databases', 'Distributed SQL', 'Database AI Assistants']
   }
 };
- 
+
 function loadKeywords() {
   const role = document.getElementById('ks-role')?.value;
   if (!role) return;
- 
+
   const data = IT_KEYWORDS[role];
   if (!data) return;
- 
+
   // Render must-have tags
   document.getElementById('ksMust').innerHTML =
     data.must.map(k => `
@@ -2395,7 +2447,7 @@ function loadKeywords() {
         title="Click to add to resume">
         + ${k}
       </span>`).join('');
- 
+
   // Render good-to-have
   document.getElementById('ksGood').innerHTML =
     data.good.map(k => `
@@ -2403,7 +2455,7 @@ function loadKeywords() {
         title="Click to add to resume">
         + ${k}
       </span>`).join('');
- 
+
   // Render trending
   document.getElementById('ksTrending').innerHTML =
     data.trending.map(k => `
@@ -2411,43 +2463,43 @@ function loadKeywords() {
         title="Click to add to resume">
         + ${k}
       </span>`).join('');
- 
+
   document.getElementById('ksKeywords').style.display = 'block';
 }
- 
+
 function addKeyword(el, keyword) {
   if (el.classList.contains('added')) return;
- 
+
   // Add to appropriate field
-  const toolsEl  = document.getElementById('tools');
-  const langsEl  = document.getElementById('prog-langs');
-  const fwEl     = document.getElementById('frameworks');
- 
+  const toolsEl = document.getElementById('tools');
+  const langsEl = document.getElementById('prog-langs');
+  const fwEl = document.getElementById('frameworks');
+
   // Smart field detection
-  const langKeywords = ['Python','JavaScript','TypeScript','Java','Kotlin','Swift','Go','Rust','PHP','Ruby','C++','C#','SQL','HTML5','CSS3','Scala','R'];
-  const fwKeywords   = ['React','Vue.js','Angular','Node.js','Django','FastAPI','Express.js','Next.js','Spring Boot','Flutter','SwiftUI','Jetpack Compose'];
- 
+  const langKeywords = ['Python', 'JavaScript', 'TypeScript', 'Java', 'Kotlin', 'Swift', 'Go', 'Rust', 'PHP', 'Ruby', 'C++', 'C#', 'SQL', 'HTML5', 'CSS3', 'Scala', 'R'];
+  const fwKeywords = ['React', 'Vue.js', 'Angular', 'Node.js', 'Django', 'FastAPI', 'Express.js', 'Next.js', 'Spring Boot', 'Flutter', 'SwiftUI', 'Jetpack Compose'];
+
   let targetEl = toolsEl;
   if (langKeywords.includes(keyword) && langsEl) targetEl = langsEl;
   else if (fwKeywords.includes(keyword) && fwEl) targetEl = fwEl;
- 
+
   if (targetEl) {
     const current = targetEl.value.trim();
     targetEl.value = current ? current + ', ' + keyword : keyword;
   }
- 
+
   // Mark as added
   el.classList.add('added');
   el.innerHTML = '✓ ' + keyword;
- 
+
   updatePreview();
   showToast(`✅ "${keyword}" added to resume!`);
 }
- 
+
 function addAllKeywords() {
   const role = document.getElementById('ks-role')?.value;
   if (!role) return;
- 
+
   const must = IT_KEYWORDS[role]?.must || [];
   must.forEach(k => {
     const tags = document.querySelectorAll('.ks-tag.must');
@@ -2459,18 +2511,18 @@ function addAllKeywords() {
   });
   showToast(`✅ All must-have keywords added!`);
 }
- 
+
 async function aiKeywordSuggest() {
-  const role    = document.getElementById('ks-role')?.value || 'developer';
-  const resume  = typeof getResumeText === 'function' ? getResumeText() :
+  const role = document.getElementById('ks-role')?.value || 'developer';
+  const resume = typeof getResumeText === 'function' ? getResumeText() :
     (document.getElementById('resumeWrapper')?.innerText || '');
- 
+
   document.getElementById('ksResult').style.display = 'block';
   document.getElementById('ksResultContent').innerHTML =
     `<div style="display:flex;align-items:center;gap:10px;padding:10px;color:var(--muted)">
       <i class="fa fa-spinner fa-spin"></i> AI analysing your resume keywords...
     </div>`;
- 
+
   try {
     const prompt = `Analyse this resume and tell which important ${role} keywords are MISSING.
 Resume: ${resume.substring(0, 1000)}
@@ -2481,16 +2533,16 @@ MISSING CRITICAL: keyword1, keyword2, keyword3
 MISSING GOOD: keyword1, keyword2
 ALREADY HAS: keyword1, keyword2
 ATS_SCORE_IMPROVEMENT: +X% if these keywords added`;
- 
+
     const result = typeof callClaudeAPI === 'function'
       ? await callClaudeAPI(prompt)
       : '⚠️ AI not connected';
- 
-    const missing  = result.match(/MISSING CRITICAL:\s*([^\n]+)/)?.[1] || '';
-    const good     = result.match(/MISSING GOOD:\s*([^\n]+)/)?.[1] || '';
-    const has      = result.match(/ALREADY HAS:\s*([^\n]+)/)?.[1] || '';
-    const boost    = result.match(/ATS_SCORE_IMPROVEMENT:\s*([^\n]+)/)?.[1] || '';
- 
+
+    const missing = result.match(/MISSING CRITICAL:\s*([^\n]+)/)?.[1] || '';
+    const good = result.match(/MISSING GOOD:\s*([^\n]+)/)?.[1] || '';
+    const has = result.match(/ALREADY HAS:\s*([^\n]+)/)?.[1] || '';
+    const boost = result.match(/ATS_SCORE_IMPROVEMENT:\s*([^\n]+)/)?.[1] || '';
+
     document.getElementById('ksResultContent').innerHTML = `
       ${boost ? `<div style="padding:8px 12px;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25);border-radius:8px;font-size:.82rem;color:var(--green);margin-bottom:10px;font-weight:700">
         📈 Adding missing keywords boosts ATS score by ${boost}
@@ -2498,23 +2550,23 @@ ATS_SCORE_IMPROVEMENT: +X% if these keywords added`;
       ${missing ? `<div style="margin-bottom:8px">
         <div class="ks-sec-title"><span class="ks-dot must"></span> Missing Critical</div>
         <div class="ks-tags">${missing.split(',').map(k => k.trim()).filter(Boolean).map(k =>
-          `<span class="ks-tag must" onclick="quickAddKeyword('${k.trim()}')" style="cursor:pointer">+ ${k.trim()}</span>`).join('')}</div>
+      `<span class="ks-tag must" onclick="quickAddKeyword('${k.trim()}')" style="cursor:pointer">+ ${k.trim()}</span>`).join('')}</div>
       </div>` : ''}
       ${good ? `<div style="margin-bottom:8px">
         <div class="ks-sec-title"><span class="ks-dot good"></span> Missing Good-to-Have</div>
         <div class="ks-tags">${good.split(',').map(k => k.trim()).filter(Boolean).map(k =>
-          `<span class="ks-tag good" onclick="quickAddKeyword('${k.trim()}')" style="cursor:pointer">+ ${k.trim()}</span>`).join('')}</div>
+        `<span class="ks-tag good" onclick="quickAddKeyword('${k.trim()}')" style="cursor:pointer">+ ${k.trim()}</span>`).join('')}</div>
       </div>` : ''}
       ${has ? `<div>
         <div class="ks-sec-title"><span class="ks-dot trending"></span> Already in Resume ✓</div>
         <div class="ks-tags">${has.split(',').map(k => k.trim()).filter(Boolean).map(k =>
           `<span class="ks-tag" style="background:rgba(52,211,153,.08);color:var(--green);border:1px solid rgba(52,211,153,.2);cursor:default">✓ ${k.trim()}</span>`).join('')}</div>
       </div>` : ''}`;
-  } catch(e) {
+  } catch (e) {
     document.getElementById('ksResultContent').textContent = '⚠️ AI not connected';
   }
 }
- 
+
 function quickAddKeyword(keyword) {
   const el = document.getElementById('tools');
   if (el) {
@@ -2523,31 +2575,31 @@ function quickAddKeyword(keyword) {
     showToast(`✅ "${keyword}" added!`);
   }
 }
- 
- 
+
+
 /* ════════════════════════════════════════════════════
    FEATURE 3 — GRAMMAR CHECKER
    ════════════════════════════════════════════════════ */
- 
+
 let _grammarFixes = [];
- 
+
 async function checkGrammar() {
-  const summary  = document.getElementById('summary')?.value || '';
+  const summary = document.getElementById('summary')?.value || '';
   const jobTitle = document.getElementById('jobTitle')?.value || '';
   const fullText = [summary, jobTitle].filter(Boolean).join('\n\n');
- 
+
   if (!fullText.trim()) {
     showToast('⚠️ Write something in Summary first!');
     return;
   }
- 
+
   document.getElementById('grammarResult').style.display = 'block';
   document.getElementById('grIssues').innerHTML =
     `<div style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.82rem;padding:10px">
       <i class="fa fa-spinner fa-spin"></i> Checking grammar and English...
     </div>`;
   document.getElementById('grScore').textContent = '...';
- 
+
   try {
     const prompt = `You are an expert English grammar checker for professional resumes.
  
@@ -2568,45 +2620,45 @@ IMPROVED_VERSION:
 [Complete improved text]
  
 Be specific and helpful. Focus on professional resume language.`;
- 
+
     const result = typeof callClaudeAPI === 'function'
       ? await callClaudeAPI(prompt)
       : null;
- 
+
     if (!result) {
       // Fallback: basic local grammar checks
       runLocalGrammarCheck(fullText);
       return;
     }
- 
+
     // Parse result
-    const score  = parseInt(result.match(/SCORE:\s*(\d+)/)?.[1] || '75');
-    const label  = result.match(/LABEL:\s*([^\n]+)/)?.[1] || 'Good';
+    const score = parseInt(result.match(/SCORE:\s*(\d+)/)?.[1] || '75');
+    const label = result.match(/LABEL:\s*([^\n]+)/)?.[1] || 'Good';
     const improved = result.match(/IMPROVED_VERSION:\s*([\s\S]+)$/)?.[1]?.trim() || '';
- 
+
     _grammarFixes = [{ improved, field: 'summary' }];
- 
+
     // Parse issues
     const issueBlocks = result.match(/- TYPE:[\s\S]*?(?=- TYPE:|IMPROVED_VERSION:|$)/g) || [];
     const issues = issueBlocks.map(block => ({
-      type:     block.match(/TYPE:\s*([^\n]+)/)?.[1]?.trim() || 'Issue',
+      type: block.match(/TYPE:\s*([^\n]+)/)?.[1]?.trim() || 'Issue',
       original: block.match(/ORIGINAL:\s*([^\n]+)/)?.[1]?.trim() || '',
-      fix:      block.match(/FIX:\s*([^\n]+)/)?.[1]?.trim() || '',
-      reason:   block.match(/REASON:\s*([^\n]+)/)?.[1]?.trim() || '',
+      fix: block.match(/FIX:\s*([^\n]+)/)?.[1]?.trim() || '',
+      reason: block.match(/REASON:\s*([^\n]+)/)?.[1]?.trim() || '',
     })).filter(i => i.original);
- 
+
     // Update score display
     const scoreEl = document.getElementById('grScore');
-    const color   = score >= 80 ? '#34d399' : score >= 60 ? '#fbbf24' : '#f87171';
+    const color = score >= 80 ? '#34d399' : score >= 60 ? '#fbbf24' : '#f87171';
     scoreEl.textContent = score;
     scoreEl.style.color = color;
- 
+
     const labelEl = document.getElementById('grScoreLabel');
     if (labelEl) {
       labelEl.textContent = label;
       labelEl.style.color = color;
     }
- 
+
     // Render issues
     if (issues.length === 0) {
       document.getElementById('grIssues').innerHTML =
@@ -2621,26 +2673,26 @@ Be specific and helpful. Focus on professional resume language.`;
           <div style="font-size:.72rem;color:var(--muted);margin-top:3px">${issue.reason}</div>
         </div>`).join('');
     }
- 
-  } catch(e) {
+
+  } catch (e) {
     runLocalGrammarCheck(fullText);
   }
 }
- 
+
 // Fallback local grammar check (no AI needed)
 function runLocalGrammarCheck(text) {
-  const issues  = [];
-  let score     = 100;
- 
+  const issues = [];
+  let score = 100;
+
   // Check weak words
   const weakWords = {
     'responsible for': 'Led / Managed',
-    'worked on':       'Developed / Built',
-    'helped with':     'Contributed to / Supported',
-    'good at':         'Proficient in / Expert in',
-    'did':             'Delivered / Executed',
-    'made':            'Developed / Created',
-    'used':            'Utilized / Leveraged',
+    'worked on': 'Developed / Built',
+    'helped with': 'Contributed to / Supported',
+    'good at': 'Proficient in / Expert in',
+    'did': 'Delivered / Executed',
+    'made': 'Developed / Created',
+    'used': 'Utilized / Leveraged',
   };
   Object.entries(weakWords).forEach(([weak, strong]) => {
     if (text.toLowerCase().includes(weak)) {
@@ -2651,7 +2703,7 @@ function runLocalGrammarCheck(text) {
       score -= 8;
     }
   });
- 
+
   // Check passive voice patterns
   if (/was (done|made|built|created) by/i.test(text)) {
     issues.push({
@@ -2662,30 +2714,30 @@ function runLocalGrammarCheck(text) {
     });
     score -= 5;
   }
- 
+
   // Check for missing capital at sentence start
   const sentences = text.split(/[.!?]\s+/);
   sentences.forEach(s => {
     if (s.length > 2 && s[0] !== s[0].toUpperCase()) {
       issues.push({
         type: 'Grammar',
-        original: `"${s.substring(0,30)}..."`,
+        original: `"${s.substring(0, 30)}..."`,
         fix: 'Start sentence with capital letter',
         reason: 'Sentences must start with capital'
       });
       score -= 5;
     }
   });
- 
+
   score = Math.max(20, Math.min(100, score));
   const label = score >= 80 ? 'Good' : score >= 60 ? 'Needs Work' : 'Poor';
   const color = score >= 80 ? '#34d399' : score >= 60 ? '#fbbf24' : '#f87171';
- 
+
   document.getElementById('grScore').textContent = score;
   document.getElementById('grScore').style.color = color;
   const labelEl = document.getElementById('grScoreLabel');
   if (labelEl) { labelEl.textContent = label; labelEl.style.color = color; }
- 
+
   if (issues.length === 0) {
     document.getElementById('grIssues').innerHTML =
       `<div class="gr-issue ok"><div class="gi-type">✅ Great Writing!</div>
@@ -2700,7 +2752,7 @@ function runLocalGrammarCheck(text) {
       </div>`).join('');
   }
 }
- 
+
 function applyGrammarFix() {
   if (!_grammarFixes.length) {
     showToast('⚠️ Run grammar check first!');
@@ -2717,14 +2769,14 @@ function applyGrammarFix() {
   updatePreview();
   showToast('✅ Grammar fixes applied!');
 }
- 
- 
+
+
 /* ════════════════════════════════════════════════════
    FEATURE 5 — PROJECT TIME DURATION
    Updates the addProject() function
    Replace your existing addProject() with this
    ════════════════════════════════════════════════════ */
- 
+
 // REPLACE your existing addProject() function with this:
 function addProject() {
   const id = ++projCount;
@@ -2781,72 +2833,72 @@ function addProject() {
     </div>`;
   document.getElementById('proj-list').appendChild(div);
 }
- 
+
 // Duration calculator
 function calcDuration(id) {
-  const startEl    = document.getElementById('pstart' + id);
-  const endEl      = document.getElementById('pend' + id);
+  const startEl = document.getElementById('pstart' + id);
+  const endEl = document.getElementById('pend' + id);
   const durationEl = document.getElementById('pduration' + id);
- 
+
   if (!startEl || !durationEl) return;
- 
+
   const startVal = startEl.value;
   if (!startVal) { durationEl.value = ''; return; }
- 
+
   const start = new Date(startVal + '-01');
-  const end   = endEl?.value ? new Date(endEl.value + '-01') : new Date();
- 
+  const end = endEl?.value ? new Date(endEl.value + '-01') : new Date();
+
   const months = (end.getFullYear() - start.getFullYear()) * 12
-               + (end.getMonth() - start.getMonth());
- 
+    + (end.getMonth() - start.getMonth());
+
   if (months < 0) {
     durationEl.value = 'Invalid dates';
     return;
   }
- 
+
   let duration = '';
-  if (months < 1)       duration = 'Less than 1 month';
+  if (months < 1) duration = 'Less than 1 month';
   else if (months === 1) duration = '1 month';
-  else if (months < 12)  duration = months + ' months';
+  else if (months < 12) duration = months + ' months';
   else {
-    const years  = Math.floor(months / 12);
-    const rem    = months % 12;
+    const years = Math.floor(months / 12);
+    const rem = months % 12;
     duration = years + (years === 1 ? ' year' : ' years');
     if (rem > 0) duration += ' ' + rem + (rem === 1 ? ' month' : ' months');
   }
- 
+
   if (!endEl?.value) duration += ' (Ongoing)';
- 
+
   // Update data-field="duration" input
   const dataEl = document.querySelector(
     `[data-proj="${id}"][data-field="duration"]`);
   if (dataEl) dataEl.value = duration;
- 
+
   durationEl.value = duration;
   updatePreview();
 }
- 
- 
+
+
 /* ════════════════════════════════════════════════════
    FEATURE 4 — LIVE AI INTERVIEW SIMULATOR
    ════════════════════════════════════════════════════ */
- 
+
 // ── STATE ──
 let _interview = {
-  active:     false,
-  questions:  [],
-  current:    0,
-  answers:    [],
-  scores:     { eye: [], posture: [], expression: [], content: [], grammar: [] },
-  stream:     null,
-  recognition:null,
+  active: false,
+  questions: [],
+  current: 0,
+  answers: [],
+  scores: { eye: [], posture: [], expression: [], content: [], grammar: [] },
+  stream: null,
+  recognition: null,
   transcript: '',
   timerInterval: null,
-  seconds:    0,
-  faceModel:  null,
+  seconds: 0,
+  faceModel: null,
   faceDetecting: false,
 };
- 
+
 // ── OPEN / CLOSE ──
 function openLiveInterview() {
   document.getElementById('interviewModal').classList.add('open');
@@ -2858,7 +2910,7 @@ function closeInterview() {
   document.body.style.overflow = '';
   showToast('Interview session ended');
 }
- 
+
 // ── INIT: Request camera + generate questions ──
 async function initInterview() {
   const setupEl = document.getElementById('imSetup');
@@ -2866,55 +2918,55 @@ async function initInterview() {
     <div class="setup-icon">⏳</div>
     <h3>Setting up interview...</h3>
     <p style="color:var(--muted)">Requesting camera & microphone access</p>`;
- 
+
   try {
     // Request camera + mic
     _interview.stream = await navigator.mediaDevices.getUserMedia({
       video: { width: 1280, height: 720, facingMode: 'user' },
       audio: true
     });
- 
+
     const video = document.getElementById('interviewVideo');
     video.srcObject = _interview.stream;
- 
+
     // Load face detection (face-api.js via CDN)
     setupEl.innerHTML = `
       <div class="setup-icon">🤖</div>
       <h3>Loading AI models...</h3>
       <p style="color:var(--muted)">Preparing face detection & question generation</p>`;
- 
+
     await loadFaceModels();
- 
+
     // Generate questions using AI
     setupEl.innerHTML = `
       <div class="setup-icon">📝</div>
       <h3>Generating your questions...</h3>
       <p style="color:var(--muted)">AI creating personalised questions from your resume</p>`;
- 
+
     await generateInterviewQuestions();
- 
+
     // Setup speech recognition
     setupSpeechRecognition();
- 
+
     // Start face detection loop
     startFaceDetection();
- 
+
     // Show interview UI
-    document.getElementById('imSetup').style.display    = 'none';
+    document.getElementById('imSetup').style.display = 'none';
     document.getElementById('imInterview').style.display = 'flex';
     document.getElementById('imInterview').style.flexDirection = 'column';
     document.getElementById('imInterview').style.gap = '12px';
- 
+
     // Enable buttons
-    document.getElementById('startBtn').disabled  = false;
-    document.getElementById('micBtn').disabled    = false;
-    document.getElementById('nextQBtn').disabled  = false;
- 
+    document.getElementById('startBtn').disabled = false;
+    document.getElementById('micBtn').disabled = false;
+    document.getElementById('nextQBtn').disabled = false;
+
     // Show first question
     displayQuestion(0);
     showToast('✅ Interview ready! Click Start when ready.');
- 
-  } catch(err) {
+
+  } catch (err) {
     console.error('Camera error:', err);
     setupEl.innerHTML = `
       <div class="setup-icon">⚠️</div>
@@ -2930,7 +2982,7 @@ async function initInterview() {
       </div>`;
   }
 }
- 
+
 // ── LOAD FACE MODELS ──
 async function loadFaceModels() {
   try {
@@ -2945,12 +2997,12 @@ async function loadFaceModels() {
       faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL),
     ]);
     _interview.faceModel = true;
-  } catch(e) {
+  } catch (e) {
     console.warn('Face model load failed, using simulation:', e);
     _interview.faceModel = false;
   }
 }
- 
+
 function loadScript(src) {
   return new Promise((resolve, reject) => {
     if (document.querySelector(`script[src="${src}"]`)) {
@@ -2961,14 +3013,14 @@ function loadScript(src) {
     document.head.appendChild(s);
   });
 }
- 
+
 // ── GENERATE QUESTIONS ──
 async function generateInterviewQuestions() {
-  const type  = document.getElementById('im-type')?.value  || 'Mixed';
-  const diff  = document.getElementById('im-diff')?.value  || 'Easy';
+  const type = document.getElementById('im-type')?.value || 'Mixed';
+  const diff = document.getElementById('im-diff')?.value || 'Easy';
   const count = document.getElementById('im-count')?.value || '10';
   const resume = typeof getResumeText === 'function' ? getResumeText() : '';
- 
+
   try {
     const prompt = `Generate exactly ${count} interview questions for this candidate.
 Type: ${type} | Difficulty: ${diff}
@@ -2981,62 +3033,62 @@ Example:
 Q1|Technical|Explain REST APIs|REST APIs use HTTP methods to create stateless communication between client and server. They follow principles like uniform interface and cacheable responses.
  
 Generate all ${count} questions in this exact pipe-separated format.`;
- 
+
     const result = typeof callClaudeAPI === 'function'
       ? await callClaudeAPI(prompt)
       : null;
- 
+
     if (result) {
       const lines = result.split('\n').filter(l => l.match(/^Q\d+\|/));
       _interview.questions = lines.map(line => {
         const parts = line.split('|');
         return {
-          num:      parts[0] || 'Q1',
+          num: parts[0] || 'Q1',
           category: parts[1] || 'General',
           question: parts[2] || 'Tell me about yourself',
-          ideal:    parts[3] || 'Provide a clear, structured answer.',
+          ideal: parts[3] || 'Provide a clear, structured answer.',
         };
       });
     }
- 
+
     // Fallback questions if AI fails
     if (!_interview.questions.length) {
       _interview.questions = [
-        { num:'Q1', category:'HR', question:'Tell me about yourself.', ideal:'Give a 2-minute structured introduction covering education, experience, skills, and career goals.' },
-        { num:'Q2', category:'Technical', question:'What are your core technical skills?', ideal:'Mention your strongest programming languages, frameworks, and tools with specific examples of projects.' },
-        { num:'Q3', category:'Behavioral', question:'Describe a challenging project you worked on.', ideal:'Use the STAR method - Situation, Task, Action, Result. Focus on your specific contribution and the outcome.' },
-        { num:'Q4', category:'Technical', question:'Explain Object Oriented Programming concepts.', ideal:'Cover the four pillars: Encapsulation, Abstraction, Inheritance, and Polymorphism with simple examples.' },
-        { num:'Q5', category:'HR', question:'Where do you see yourself in 5 years?', ideal:'Show ambition aligned with the company. Mention skill development, leadership, and long-term contribution.' },
+        { num: 'Q1', category: 'HR', question: 'Tell me about yourself.', ideal: 'Give a 2-minute structured introduction covering education, experience, skills, and career goals.' },
+        { num: 'Q2', category: 'Technical', question: 'What are your core technical skills?', ideal: 'Mention your strongest programming languages, frameworks, and tools with specific examples of projects.' },
+        { num: 'Q3', category: 'Behavioral', question: 'Describe a challenging project you worked on.', ideal: 'Use the STAR method - Situation, Task, Action, Result. Focus on your specific contribution and the outcome.' },
+        { num: 'Q4', category: 'Technical', question: 'Explain Object Oriented Programming concepts.', ideal: 'Cover the four pillars: Encapsulation, Abstraction, Inheritance, and Polymorphism with simple examples.' },
+        { num: 'Q5', category: 'HR', question: 'Where do you see yourself in 5 years?', ideal: 'Show ambition aligned with the company. Mention skill development, leadership, and long-term contribution.' },
       ];
     }
- 
+
     document.getElementById('qTotal').textContent = _interview.questions.length;
-  } catch(e) {
+  } catch (e) {
     console.error('Question generation failed:', e);
   }
 }
- 
+
 // ── DISPLAY QUESTION ──
 function displayQuestion(index) {
   const q = _interview.questions[index];
   if (!q) return;
- 
+
   document.getElementById('iqCategory').textContent = q.category;
-  document.getElementById('iqText').textContent     = q.question;
-  document.getElementById('qNum').textContent       = index + 1;
-  document.getElementById('impFill').style.width    =
+  document.getElementById('iqText').textContent = q.question;
+  document.getElementById('qNum').textContent = index + 1;
+  document.getElementById('impFill').style.width =
     ((index + 1) / _interview.questions.length * 100) + '%';
- 
+
   // Clear transcript
   document.getElementById('imtText').textContent =
     'Click mic button and speak your answer...';
   document.getElementById('imtText').style.fontStyle = 'italic';
   _interview.transcript = '';
- 
+
   // Auto speak question
   setTimeout(() => speakQuestion(), 500);
 }
- 
+
 // ── TEXT TO SPEECH ──
 function speakQuestion() {
   const text = document.getElementById('iqText')?.textContent;
@@ -3049,7 +3101,7 @@ function speakQuestion() {
   if (enVoice) utt.voice = enVoice;
   speechSynthesis.speak(utt);
 }
- 
+
 // ── SPEECH RECOGNITION ──
 function setupSpeechRecognition() {
   const SpeechRecognition =
@@ -3059,16 +3111,16 @@ function setupSpeechRecognition() {
     return;
   }
   const recog = new SpeechRecognition();
-  recog.continuous    = true;
-  recog.interimResults= true;
-  recog.lang          = 'en-US';
- 
+  recog.continuous = true;
+  recog.interimResults = true;
+  recog.lang = 'en-US';
+
   recog.onresult = event => {
     let interim = '', final = '';
     for (let i = event.resultIndex; i < event.results.length; i++) {
       const t = event.results[i][0].transcript;
       if (event.results[i].isFinal) {
-        final   += t;
+        final += t;
         _interview.transcript += ' ' + t;
       } else {
         interim += t;
@@ -3077,13 +3129,13 @@ function setupSpeechRecognition() {
     const display = (_interview.transcript + ' ' + interim).trim();
     const el = document.getElementById('imtText');
     if (el) {
-      el.textContent  = display || 'Listening...';
+      el.textContent = display || 'Listening...';
       el.style.fontStyle = 'normal';
     }
     const statusEl = document.getElementById('imtStatus');
     if (statusEl) statusEl.textContent = interim ? '🎤 Listening...' : '✅ Recording';
   };
- 
+
   recog.onerror = e => {
     if (e.error !== 'no-speech') {
       const statusEl = document.getElementById('imtStatus');
@@ -3092,14 +3144,14 @@ function setupSpeechRecognition() {
   };
   _interview.recognition = recog;
 }
- 
+
 let _micActive = false;
 function toggleMic() {
   if (!_interview.recognition) return;
   _micActive = !_micActive;
   const btn = document.getElementById('micBtn');
-  const rec  = document.getElementById('recordingBadge');
- 
+  const rec = document.getElementById('recordingBadge');
+
   if (_micActive) {
     _interview.recognition.start();
     btn?.classList.add('active');
@@ -3117,7 +3169,7 @@ function toggleMic() {
     if (statusEl) statusEl.textContent = '⏸️ Paused';
   }
 }
- 
+
 // ── AUDIO VISUALIZER ──
 let _audioInterval = null;
 function animateAudioBars() {
@@ -3132,7 +3184,7 @@ function stopAudioBars() {
   clearInterval(_audioInterval);
   document.querySelectorAll('.av-bar').forEach(b => b.style.height = '6px');
 }
- 
+
 // ── FACE DETECTION ──
 function startFaceDetection() {
   if (_interview.faceModel && window.faceapi) {
@@ -3141,12 +3193,12 @@ function startFaceDetection() {
     simulatedFaceDetection();
   }
 }
- 
+
 async function realFaceDetection() {
-  const video  = document.getElementById('interviewVideo');
+  const video = document.getElementById('interviewVideo');
   const canvas = document.getElementById('faceCanvas');
   _interview.faceDetecting = true;
- 
+
   const detect = async () => {
     if (!_interview.faceDetecting) return;
     try {
@@ -3154,64 +3206,64 @@ async function realFaceDetection() {
         .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
         .withFaceLandmarks()
         .withFaceExpressions();
- 
+
       if (detections) {
         const { box } = detections.detection;
- 
+
         // Show face box
         const fiBox = document.getElementById('fiBox');
         if (fiBox) {
           fiBox.style.display = 'block';
-          fiBox.style.left    = (box.x / video.videoWidth * 100) + '%';
-          fiBox.style.top     = (box.y / video.videoHeight * 100) + '%';
-          fiBox.style.width   = (box.width / video.videoWidth * 100) + '%';
-          fiBox.style.height  = (box.height / video.videoHeight * 100) + '%';
+          fiBox.style.left = (box.x / video.videoWidth * 100) + '%';
+          fiBox.style.top = (box.y / video.videoHeight * 100) + '%';
+          fiBox.style.width = (box.width / video.videoWidth * 100) + '%';
+          fiBox.style.height = (box.height / video.videoHeight * 100) + '%';
         }
- 
+
         // Calculate eye contact (face centered = looking at camera)
-        const centerX    = (box.x + box.width/2) / video.videoWidth;
-        const eyeScore   = Math.round(100 - Math.abs(centerX - 0.5) * 150);
-        const eyeScoreC  = Math.max(0, Math.min(100, eyeScore));
- 
+        const centerX = (box.x + box.width / 2) / video.videoWidth;
+        const eyeScore = Math.round(100 - Math.abs(centerX - 0.5) * 150);
+        const eyeScoreC = Math.max(0, Math.min(100, eyeScore));
+
         // Posture (face vertical position)
-        const centerY      = (box.y + box.height/2) / video.videoHeight;
+        const centerY = (box.y + box.height / 2) / video.videoHeight;
         const postureScore = Math.round(100 - Math.abs(centerY - 0.35) * 200);
         const postureScoreC = Math.max(0, Math.min(100, postureScore));
- 
+
         // Expression (happy/neutral = confident)
-        const expr   = detections.expressions;
+        const expr = detections.expressions;
         const confExpr = Math.round(
           ((expr.happy || 0) + (expr.neutral || 0)) * 100
         );
- 
+
         updateMetrics(eyeScoreC, postureScoreC, confExpr);
         _interview.scores.eye.push(eyeScoreC);
         _interview.scores.posture.push(postureScoreC);
         _interview.scores.expression.push(confExpr);
- 
+
         updateRealtimeFeedback(eyeScoreC, postureScoreC);
       } else {
         // No face detected
         updateRealtimeFeedback(0, 0, 'No face detected');
       }
-    } catch(e) {}
- 
+    } catch (e) { }
+
     if (_interview.faceDetecting) {
       requestAnimationFrame(detect);
     }
   };
   detect();
 }
- 
+
 function simulatedFaceDetection() {
   // Simulated values when face-api fails to load
   let eyeBase = 75, postureBase = 80;
   setInterval(() => {
     if (!_interview.active) return;
-    const eye     = Math.max(40, Math.min(100, eyeBase     + (Math.random()-0.5)*20));
-    const posture = Math.max(50, Math.min(100, postureBase + (Math.random()-0.5)*15));
-    const conf    = Math.max(50, Math.min(100, 70           + (Math.random()-0.5)*25));
- 
+    const eye = Math.max(40, Math.min(100, eyeBase + (Math.random() - 0.5) * 20));
+    const posture = Math.max(50, Math.min(100, postureBase + (Math.random() - 0.5) * 15));
+    const conf = Math.max(50, Math.min(100, 70 + (Math.random() - 0.5) * 25));
+
     updateMetrics(eye, posture, conf);
     _interview.scores.eye.push(eye);
     _interview.scores.posture.push(posture);
@@ -3219,16 +3271,16 @@ function simulatedFaceDetection() {
     updateRealtimeFeedback(eye, posture);
   }, 1500);
 }
- 
+
 function updateMetrics(eye, posture, expr) {
-  document.getElementById('eyeFill').style.width     = eye + '%';
-  document.getElementById('postureFill').style.width  = posture + '%';
-  document.getElementById('confFill').style.width     = expr + '%';
-  document.getElementById('eyeScore').textContent     = eye + '%';
+  document.getElementById('eyeFill').style.width = eye + '%';
+  document.getElementById('postureFill').style.width = posture + '%';
+  document.getElementById('confFill').style.width = expr + '%';
+  document.getElementById('eyeScore').textContent = eye + '%';
   document.getElementById('postureScore').textContent = posture + '%';
-  document.getElementById('confScore').textContent    = expr + '%';
+  document.getElementById('confScore').textContent = expr + '%';
 }
- 
+
 function updateRealtimeFeedback(eye, posture, msg) {
   const eyeEl = document.getElementById('irtEye');
   const posEl = document.getElementById('irtPosture');
@@ -3249,49 +3301,49 @@ function updateRealtimeFeedback(eye, posture, msg) {
       Posture: ${good ? '✅ Good (' + posture + '%)' : '⚠️ Sit straight (' + posture + '%)'}`;
   }
 }
- 
+
 // ── START INTERVIEW ──
 function startInterview() {
-  _interview.active  = true;
+  _interview.active = true;
   _interview.seconds = 0;
   document.getElementById('startBtn').disabled = true;
- 
+
   // Start timer
   _interview.timerInterval = setInterval(() => {
     _interview.seconds++;
-    const m = String(Math.floor(_interview.seconds/60)).padStart(2,'0');
-    const s = String(_interview.seconds % 60).padStart(2,'0');
+    const m = String(Math.floor(_interview.seconds / 60)).padStart(2, '0');
+    const s = String(_interview.seconds % 60).padStart(2, '0');
     document.getElementById('interviewTimer').textContent = m + ':' + s;
   }, 1000);
   showToast('🎯 Interview started! Answer each question clearly.');
 }
- 
+
 // ── SUBMIT ANSWER ──
 async function submitAnswer() {
-  const q      = _interview.questions[_interview.current];
+  const q = _interview.questions[_interview.current];
   const answer = _interview.transcript.trim();
- 
+
   if (!answer) {
     showToast('⚠️ Please speak your answer first!');
     return;
   }
- 
+
   // Stop mic
   if (_micActive) toggleMic();
   document.getElementById('submitAnsBtn').disabled = true;
- 
+
   // Show feedback loading
   document.getElementById('imInterview').style.display = 'none';
-  document.getElementById('imFeedback').style.display  = 'flex';
+  document.getElementById('imFeedback').style.display = 'flex';
   document.getElementById('imFeedback').style.flexDirection = 'column';
-  document.getElementById('ifLoading').style.display   = 'flex';
-  document.getElementById('ifContent').style.display   = 'none';
- 
+  document.getElementById('ifLoading').style.display = 'flex';
+  document.getElementById('ifContent').style.display = 'none';
+
   // Calculate average scores so far
   const avgEye = avg(_interview.scores.eye);
   const avgPos = avg(_interview.scores.posture);
   const avgExp = avg(_interview.scores.expression);
- 
+
   try {
     const prompt = `You are an expert interview coach. Evaluate this interview answer.
  
@@ -3317,47 +3369,49 @@ IMPROVEMENT_TIPS:
 1. [specific tip]
 2. [specific tip]
 3. [specific tip]`;
- 
+
     const result = typeof callClaudeAPI === 'function'
       ? await callClaudeAPI(prompt)
       : null;
- 
+
     let contentScore = 70, grammarScore = 75, matchScore = 65;
     let strengths = [], missing = [], grammarIssues = [], tips = [];
- 
+
     if (result) {
-      contentScore = parseInt(result.match(/CONTENT_SCORE:\s*(\d+)/)?.[1]  || '70');
-      grammarScore = parseInt(result.match(/GRAMMAR_SCORE:\s*(\d+)/)?.[1]  || '75');
-      matchScore   = parseInt(result.match(/ANSWER_MATCH:\s*(\d+)/)?.[1]   || '65');
-      strengths    = extractList(result, 'STRENGTHS');
-      missing      = extractList(result, 'MISSING POINTS');
-      grammarIssues= extractList(result, 'GRAMMAR_ISSUES');
-      tips         = extractList(result, 'IMPROVEMENT_TIPS');
+      contentScore = parseInt(result.match(/CONTENT_SCORE:\s*(\d+)/)?.[1] || '70');
+      grammarScore = parseInt(result.match(/GRAMMAR_SCORE:\s*(\d+)/)?.[1] || '75');
+      matchScore = parseInt(result.match(/ANSWER_MATCH:\s*(\d+)/)?.[1] || '65');
+      strengths = extractList(result, 'STRENGTHS');
+      missing = extractList(result, 'MISSING POINTS');
+      grammarIssues = extractList(result, 'GRAMMAR_ISSUES');
+      tips = extractList(result, 'IMPROVEMENT_TIPS');
     }
- 
+
     // Save answer data
     _interview.answers.push({
       question: q.question, answer, ideal: q.ideal,
-      scores: { content: contentScore, grammar: grammarScore,
-                eye: avgEye, posture: avgPos }
+      scores: {
+        content: contentScore, grammar: grammarScore,
+        eye: avgEye, posture: avgPos
+      }
     });
     _interview.scores.content.push(contentScore);
     _interview.scores.grammar.push(grammarScore);
- 
+
     // Update score displays
     animateScore('ifsContent', contentScore, '#4f8ef7');
-    animateScore('ifsEye',     avgEye,        '#22d3ee');
-    animateScore('ifsPosture', avgPos,         '#34d399');
-    animateScore('ifsGrammar', grammarScore,   '#fbbf24');
- 
+    animateScore('ifsEye', avgEye, '#22d3ee');
+    animateScore('ifsPosture', avgPos, '#34d399');
+    animateScore('ifsGrammar', grammarScore, '#fbbf24');
+
     // Fill comparison
-    document.getElementById('ifcYour').textContent  = answer;
+    document.getElementById('ifcYour').textContent = answer;
     document.getElementById('ifcIdeal').textContent = q.ideal;
- 
+
     // Fill suggestions
     const allTips = [...(missing.map(m => '⚠️ Missing: ' + m)),
-                     ...tips.map(t => '💡 ' + t),
-                     ...(grammarIssues.map(g => '✏️ Grammar: ' + g))];
+    ...tips.map(t => '💡 ' + t),
+    ...(grammarIssues.map(g => '✏️ Grammar: ' + g))];
     document.getElementById('ifSuggestions').innerHTML =
       `<div style="font-size:.76rem;font-weight:700;color:var(--muted);
         text-transform:uppercase;margin-bottom:8px">
@@ -3365,26 +3419,26 @@ IMPROVEMENT_TIPS:
       </div>` +
       allTips.map(t => `<div class="ifs-tip"><i class="fa fa-arrow-right"></i>${t}</div>`)
         .join('');
- 
+
     document.getElementById('ifLoading').style.display = 'none';
     document.getElementById('ifContent').style.display = 'flex';
- 
-  } catch(e) {
+
+  } catch (e) {
     // Show basic feedback on error
     document.getElementById('ifLoading').style.display = 'none';
     document.getElementById('ifContent').style.display = 'flex';
-    document.getElementById('ifcYour').textContent  = answer;
+    document.getElementById('ifcYour').textContent = answer;
     document.getElementById('ifcIdeal').textContent = q.ideal;
   }
 }
- 
+
 function extractList(text, section) {
   const match = text.match(new RegExp(section + ':([\\s\\S]*?)(?=[A-Z_]+:|$)'));
   if (!match) return [];
   return match[1].split('\n').filter(l => l.trim().startsWith('-'))
     .map(l => l.replace(/^-\s*/, '').trim()).filter(Boolean);
 }
- 
+
 function animateScore(id, target, color) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -3399,70 +3453,70 @@ function animateScore(id, target, color) {
     }, 20);
   }
 }
- 
+
 function avg(arr) {
   if (!arr.length) return 0;
-  return Math.round(arr.reduce((a,b) => a+b, 0) / arr.length);
+  return Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
 }
- 
+
 // ── NEXT QUESTION ──
 function nextQuestion() {
   _interview.current++;
   _interview.transcript = '';
- 
+
   // Reset UI
-  document.getElementById('imFeedback').style.display  = 'none';
+  document.getElementById('imFeedback').style.display = 'none';
   document.getElementById('submitAnsBtn').disabled = false;
- 
+
   if (_interview.current >= _interview.questions.length) {
     // Show final report
     showFinalReport();
     return;
   }
- 
+
   document.getElementById('imInterview').style.display = 'flex';
   document.getElementById('imInterview').style.flexDirection = 'column';
   document.getElementById('imInterview').style.gap = '12px';
   displayQuestion(_interview.current);
 }
- 
+
 // ── FINAL REPORT ──
 async function showFinalReport() {
   document.getElementById('imInterview').style.display = 'none';
-  document.getElementById('imFeedback').style.display  = 'none';
-  document.getElementById('imReport').style.display    = 'flex';
+  document.getElementById('imFeedback').style.display = 'none';
+  document.getElementById('imReport').style.display = 'flex';
   document.getElementById('imReport').style.flexDirection = 'column';
- 
+
   const overall = Math.round((
-    avg(_interview.scores.content)  * 0.35 +
-    avg(_interview.scores.eye)      * 0.20 +
-    avg(_interview.scores.posture)  * 0.15 +
-    avg(_interview.scores.grammar)  * 0.30
+    avg(_interview.scores.content) * 0.35 +
+    avg(_interview.scores.eye) * 0.20 +
+    avg(_interview.scores.posture) * 0.15 +
+    avg(_interview.scores.grammar) * 0.30
   ));
- 
+
   const color = overall >= 80 ? '#34d399' : overall >= 60 ? '#fbbf24' : '#f87171';
   const grade = overall >= 80 ? 'A' : overall >= 70 ? 'B' : overall >= 60 ? 'C' : 'D';
   const label = overall >= 80 ? 'Excellent!' : overall >= 70 ? 'Good Job!' :
-                overall >= 60 ? 'Decent' : 'Needs Improvement';
- 
+    overall >= 60 ? 'Decent' : 'Needs Improvement';
+
   document.getElementById('irOverall').innerHTML = `
     <div style="font-family:var(--font-head);font-size:4rem;font-weight:800;color:${color}">
       ${grade}
     </div>
     <div style="font-size:1.1rem;font-weight:700;margin:4px 0">${label}</div>
     <div style="font-size:.85rem;color:var(--muted)">Overall Score: ${overall}/100</div>`;
- 
+
   document.getElementById('irBreakdown').innerHTML = [
-    { label:'Answer Quality',  score: avg(_interview.scores.content),    color:'#4f8ef7' },
-    { label:'Eye Contact',     score: avg(_interview.scores.eye),         color:'#22d3ee' },
-    { label:'Body Language',   score: avg(_interview.scores.posture),     color:'#34d399' },
-    { label:'Grammar',         score: avg(_interview.scores.grammar),     color:'#fbbf24' },
+    { label: 'Answer Quality', score: avg(_interview.scores.content), color: '#4f8ef7' },
+    { label: 'Eye Contact', score: avg(_interview.scores.eye), color: '#22d3ee' },
+    { label: 'Body Language', score: avg(_interview.scores.posture), color: '#34d399' },
+    { label: 'Grammar', score: avg(_interview.scores.grammar), color: '#fbbf24' },
   ].map(item => `
     <div class="irb-item">
       <div class="irb-num" style="color:${item.color}">${item.score}</div>
       <div class="irb-label">${item.label}</div>
     </div>`).join('');
- 
+
   // AI final tips
   try {
     const prompt = `Based on this interview performance:
@@ -3474,25 +3528,25 @@ Questions answered: ${_interview.answers.length}
  
 Give 4 specific improvement tips. Format:
 TIP: [actionable advice]`;
- 
+
     const result = typeof callClaudeAPI === 'function'
       ? await callClaudeAPI(prompt) : null;
- 
+
     const tips = result
-      ? result.split('\n').filter(l => l.startsWith('TIP:')).map(l => l.replace('TIP:','').trim())
-      : ['Practice eye contact by looking at camera','Use STAR method for answers','Speak slowly and clearly','Research company before interview'];
- 
+      ? result.split('\n').filter(l => l.startsWith('TIP:')).map(l => l.replace('TIP:', '').trim())
+      : ['Practice eye contact by looking at camera', 'Use STAR method for answers', 'Speak slowly and clearly', 'Research company before interview'];
+
     document.getElementById('irTips').innerHTML = `
       <div style="font-family:var(--font-head);font-size:.85rem;font-weight:700;margin-bottom:10px">
         📌 Top Improvement Areas
       </div>` +
       tips.map(t => `<div class="ifs-tip"><i class="fa fa-lightbulb" style="color:var(--gold)"></i>${t}</div>`)
         .join('');
-  } catch(e) {}
- 
+  } catch (e) { }
+
   stopInterviewCleanup();
 }
- 
+
 // ── DOWNLOAD REPORT ──
 function downloadInterviewReport() {
   const report = `
@@ -3500,7 +3554,7 @@ INTERVIEW PERFORMANCE REPORT
 Generated by ResumeAI Pro
 ==============================
 Date: ${new Date().toLocaleDateString()}
-Duration: ${Math.floor(_interview.seconds/60)}m ${_interview.seconds%60}s
+Duration: ${Math.floor(_interview.seconds / 60)}m ${_interview.seconds % 60}s
 Questions: ${_interview.answers.length}
  
 SCORES:
@@ -3510,33 +3564,33 @@ Body Language:   ${avg(_interview.scores.posture)}%
 Grammar:         ${avg(_interview.scores.grammar)}%
  
 QUESTION BY QUESTION:
-${_interview.answers.map((a,i) => `
-Q${i+1}: ${a.question}
+${_interview.answers.map((a, i) => `
+Q${i + 1}: ${a.question}
 Your Answer: ${a.answer}
 Ideal Answer: ${a.ideal}
 Content Score: ${a.scores.content}%
 `).join('\n')}
 `.trim();
- 
+
   const blob = new Blob([report], { type: 'text/plain' });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
   a.href = url; a.download = 'Interview_Report.txt';
   a.click(); URL.revokeObjectURL(url);
   showToast('📄 Report downloaded!');
 }
- 
+
 function resetInterview() {
   _interview = {
-    active:false, questions:[], current:0, answers:[],
-    scores:{ eye:[], posture:[], expression:[], content:[], grammar:[] },
-    stream:null, recognition:null, transcript:'',
-    timerInterval:null, seconds:0, faceModel:null, faceDetecting:false
+    active: false, questions: [], current: 0, answers: [],
+    scores: { eye: [], posture: [], expression: [], content: [], grammar: [] },
+    stream: null, recognition: null, transcript: '',
+    timerInterval: null, seconds: 0, faceModel: null, faceDetecting: false
   };
-  document.getElementById('imSetup').style.display    = 'flex';
+  document.getElementById('imSetup').style.display = 'flex';
   document.getElementById('imInterview').style.display = 'none';
-  document.getElementById('imFeedback').style.display  = 'none';
-  document.getElementById('imReport').style.display    = 'none';
+  document.getElementById('imFeedback').style.display = 'none';
+  document.getElementById('imReport').style.display = 'none';
   document.getElementById('imSetup').innerHTML = `
     <div class="setup-icon">🎯</div>
     <h3>Ready for your AI Interview?</h3>
@@ -3553,7 +3607,7 @@ function resetInterview() {
       <i class="fa fa-video"></i> Allow Camera & Start Interview
     </button>`;
 }
- 
+
 function stopInterviewCleanup() {
   _interview.faceDetecting = false;
   _interview.active = false;
@@ -3645,10 +3699,10 @@ function formatURL(url) {
 
 // ── BUILD CODING ACHIEVEMENT BADGES ──
 function buildCodingBadges() {
-  const leetURL  = gv('leetcode');
-  const gfgURL   = gv('gfg');
-  const solved   = gv('leet-solved');
-  const gScore   = gv('gfg-score');
+  const leetURL = gv('leetcode');
+  const gfgURL = gv('gfg');
+  const solved = gv('leet-solved');
+  const gScore = gv('gfg-score');
 
   if (!leetURL && !gfgURL && !solved && !gScore) return '';
 
@@ -3718,11 +3772,11 @@ function buildEduHTML(eduList) {
           ${e.loc ? ' | ' + e.loc : ''}
         </a>
         ${e.grade
-          ? `<div class="ridesc"
+        ? `<div class="ridesc"
               style="font-size:.7rem;color:#888">
               ${e.grade}
             </div>`
-          : ''}
+        : ''}
       </div>`;
   }).join('');
 }
@@ -3735,9 +3789,9 @@ function escapeStr(str) {
 // ── PROFILE MODAL OPEN / CLOSE ──
 function openProfileModal(title, url, bodyHTML) {
   document.getElementById('pmTitle').innerHTML = title;
-  document.getElementById('pmVisitBtn').href   = url || '#';
+  document.getElementById('pmVisitBtn').href = url || '#';
   document.getElementById('pmVisitBtn').style.display = url ? 'flex' : 'none';
-  document.getElementById('pmBody').innerHTML  = bodyHTML;
+  document.getElementById('pmBody').innerHTML = bodyHTML;
   document.getElementById('profileOverlay').classList.add('open');
   document.getElementById('profileModal').classList.add('open');
 }
@@ -3752,16 +3806,16 @@ function closeProfileModal() {
 function openLeetCodeModal(event) {
   if (event) event.stopPropagation();
 
-  const url    = gv('leetcode');
+  const url = gv('leetcode');
   const solved = gv('leet-solved') || '—';
-  const easy   = parseInt(gv('leet-easy')   || 0);
+  const easy = parseInt(gv('leet-easy') || 0);
   const medium = parseInt(gv('leet-medium') || 0);
-  const hard   = parseInt(gv('leet-hard')   || 0);
-  const total  = easy + medium + hard || parseInt(solved) || 0;
+  const hard = parseInt(gv('leet-hard') || 0);
+  const total = easy + medium + hard || parseInt(solved) || 0;
 
-  const easyPct   = total ? Math.round(easy   / total * 100) : 0;
-  const medPct    = total ? Math.round(medium / total * 100) : 0;
-  const hardPct   = total ? Math.round(hard   / total * 100) : 0;
+  const easyPct = total ? Math.round(easy / total * 100) : 0;
+  const medPct = total ? Math.round(medium / total * 100) : 0;
+  const hardPct = total ? Math.round(hard / total * 100) : 0;
 
   const bodyHTML = `
     <div class="pm-stats-grid">
@@ -3844,7 +3898,7 @@ function openLeetCodeModal(event) {
       <div class="pm-info-row">
         <span class="pm-info-key">Acceptance Rate</span>
         <span class="pm-info-val" style="color:#ffa116">
-          ${Math.round((easy*0.85 + medium*0.55 + hard*0.3) / total * 100)}%
+          ${Math.round((easy * 0.85 + medium * 0.55 + hard * 0.3) / total * 100)}%
         </span>
       </div>` : ''}
     </div>
@@ -3867,11 +3921,11 @@ function openLeetCodeModal(event) {
 function openGFGModal(event) {
   if (event) event.stopPropagation();
 
-  const url     = gv('gfg');
-  const score   = gv('gfg-score')  || '—';
-  const solved  = gv('gfg-solved') || '—';
-  const rank    = gv('gfg-rank')   || '—';
-  const streak  = gv('gfg-streak') || '—';
+  const url = gv('gfg');
+  const score = gv('gfg-score') || '—';
+  const solved = gv('gfg-solved') || '—';
+  const rank = gv('gfg-rank') || '—';
+  const streak = gv('gfg-streak') || '—';
 
   const bodyHTML = `
     <div class="pm-stats-grid">
@@ -3954,10 +4008,10 @@ function openCollegeModal(name, location, searchURL) {
         ${name}
       </div>
       ${location
-        ? `<div style="color:var(--muted);font-size:.88rem">
+      ? `<div style="color:var(--muted);font-size:.88rem">
             📍 ${location}
            </div>`
-        : ''}
+      : ''}
     </div>
 
     <div class="pm-info-section">
@@ -4032,10 +4086,10 @@ async function fetchLeetCodeStats() {
     const data = await res.json();
 
     if (data.status === 'success') {
-      document.getElementById('leet-solved').value = data.totalSolved  || '';
-      document.getElementById('leet-easy').value   = data.easySolved   || '';
+      document.getElementById('leet-solved').value = data.totalSolved || '';
+      document.getElementById('leet-easy').value = data.easySolved || '';
       document.getElementById('leet-medium').value = data.mediumSolved || '';
-      document.getElementById('leet-hard').value   = data.hardSolved   || '';
+      document.getElementById('leet-hard').value = data.hardSolved || '';
 
       // Update preview card
       document.getElementById('leetPreview').innerHTML =
@@ -4049,7 +4103,7 @@ async function fetchLeetCodeStats() {
     } else {
       showToast('⚠️ Could not fetch. Enter stats manually above.');
     }
-  } catch(e) {
+  } catch (e) {
     showToast('⚠️ API failed. Please enter stats manually above.');
   }
 }
@@ -4076,7 +4130,7 @@ async function fetchGFGStats() {
     const data = await res.json();
 
     if (data && !data.error) {
-      document.getElementById('gfg-score').value  = data.codingScore   || '';
+      document.getElementById('gfg-score').value = data.codingScore || '';
       document.getElementById('gfg-solved').value = data.totalProblemsSolved || '';
 
       document.getElementById('gfgPreview').innerHTML =
@@ -4088,7 +4142,7 @@ async function fetchGFGStats() {
     } else {
       showToast('⚠️ Could not fetch. Enter stats manually.');
     }
-  } catch(e) {
+  } catch (e) {
     showToast('⚠️ API failed. Please enter stats manually above.');
   }
 }
@@ -4208,12 +4262,12 @@ function buildEduWithDriveLink(eduList) {
         </div>
 
         ${e.grade
-          ? `<div class="ridesc"
+        ? `<div class="ridesc"
               style="font-size:.7rem;
               color:#888;margin-top:2px">
               ${e.grade}
             </div>`
-          : ''}
+        : ''}
 
 ${driveUrl ? `
   <a href="${driveUrl}"
@@ -4240,13 +4294,13 @@ ${driveUrl ? `
 }
 
 // ── PRACTICE INTERVIEW WITHOUT CAMERA ──
-window.startInterviewWithoutCamera = async function() {
+window.startInterviewWithoutCamera = async function () {
   const setupEl = document.getElementById('imSetup');
   setupEl.innerHTML = `
     <div class="setup-icon">🤖</div>
     <h3>Preparing Interview...</h3>
     <p style="color:var(--muted)">Generating tailored questions from your resume</p>`;
-  
+
   await generateInterviewQuestions();
   setupSpeechRecognition();
 
@@ -4268,7 +4322,7 @@ window.startInterviewWithoutCamera = async function() {
 };
 
 // ── CLIENT-SIDE SMART AI ENGINE ──
-window.generateClientSmartAI = function(prompt) {
+window.generateClientSmartAI = function (prompt) {
   const p = prompt || '';
   const pLower = p.toLowerCase();
 
