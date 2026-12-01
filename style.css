@@ -1030,69 +1030,78 @@ textarea {
 
 /* Header */
 .tmpl-classic .tc-header {
-  background: #0f2b5c;
-  padding: 20px 24px 14px;
+  background: #fff;
+  padding: 12px 18px 8px;
   text-align: center;
 }
 
 .tmpl-classic .tc-name {
-  font-size: 1.9rem;
+  font-size: 1.65rem;
   font-weight: 900;
-  color: #fff;
-  letter-spacing: 0.08em;
+  color: #0f2b5c;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .tmpl-classic .tc-title {
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  color: #a8c4f0;
-  margin-bottom: 10px;
-  font-style: italic;
+  color: #0f2b5c;
+  margin-bottom: 6px;
 }
 
 .tmpl-classic .tc-contact {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px;
-  font-size: 0.74rem;
-  color: #d0dff8;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 0.68rem;
+  color: #1f2937;
+}
+
+.tmpl-classic .tc-contact i {
+  color: #0f2b5c;
+  margin-right: 3px;
+}
+
+.tmpl-classic .tc-sep {
+  color: #94a3b8;
 }
 
 /* Body */
 .tmpl-classic .tc-body {
-  padding: 12px 20px 16px;
+  padding: 6px 16px 12px;
 }
 
 /* Section headers */
 .tmpl-classic .tc-sec-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 14px 0 7px;
+  gap: 7px;
+  margin: 9px 0 5px;
 }
 
 .tmpl-classic .tc-sec-icon {
   background: #0f2b5c;
   color: #fff;
-  width: 24px;
-  height: 24px;
+  width: 21px;
+  height: 21px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   flex-shrink: 0;
 }
 
 .tmpl-classic .tc-sec-title {
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 800;
   color: #0f2b5c;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
   white-space: nowrap;
 }
 
@@ -1105,26 +1114,60 @@ textarea {
 
 /* Career Objective */
 .tmpl-classic .tc-objective {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   color: #333;
-  line-height: 1.6;
-  margin: 0 0 4px;
+  line-height: 1.45;
+  margin: 0 0 3px;
+}
+
+/* Experience */
+.tmpl-classic .tc-exp-block {
+  margin-bottom: 2px;
+}
+
+.tmpl-classic .tc-exp-item {
+  margin-bottom: 6px;
+}
+
+.tmpl-classic .tc-exp-role {
+  font-weight: 700;
+  color: #0f2b5c;
+}
+
+.tmpl-classic .tc-exp-desc {
+  font-size: 0.69rem;
+  color: #333;
+  line-height: 1.38;
+  margin-top: 2px;
+}
+
+.tmpl-classic .tc-exp-bullets {
+  list-style: disc;
+  padding-left: 16px;
+  font-size: 0.68rem;
+  color: #333;
+  margin: 2px 0 0;
+}
+
+.tmpl-classic .tc-exp-bullets li {
+  line-height: 1.32;
+  margin-bottom: 1.5px;
 }
 
 /* Education */
 .tmpl-classic .tc-edu-block {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .tmpl-classic .tc-edu-item {
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 
 .tmpl-classic .tc-edu-row1 {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 0.78rem;
+  font-size: 0.73rem;
   font-weight: 700;
   color: #1a1a2e;
   flex-wrap: wrap;
@@ -1146,42 +1189,42 @@ textarea {
 }
 
 .tmpl-classic .tc-edu-deg {
-  font-size: 0.73rem;
+  font-size: 0.69rem;
   color: #333;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .tmpl-classic .tc-edu-grade {
-  font-size: 0.73rem;
+  font-size: 0.69rem;
   font-weight: 700;
   color: #0f2b5c;
 }
 
 /* Technical Skills */
 .tmpl-classic .tc-skills-table {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .tmpl-classic .tc-skills-row {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
-  font-size: 0.72rem;
-  padding: 3px 0;
+  gap: 5px;
+  font-size: 0.68rem;
+  padding: 2px 0;
   border-bottom: 1px dotted #e2e8f0;
 }
 
 .tmpl-classic .tc-skill-icon {
   color: #0f2b5c;
-  width: 16px;
+  width: 15px;
   text-align: center;
   flex-shrink: 0;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .tmpl-classic .tc-skill-label {
   font-weight: 700;
-  min-width: 170px;
+  min-width: 150px;
   color: #1a1a2e;
 }
 
@@ -1193,43 +1236,44 @@ textarea {
 .tmpl-classic .tc-skill-val {
   color: #333;
   flex: 1;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 /* Courses & Certifications */
 .tmpl-classic .tc-cert-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0 20px;
-  font-size: 0.72rem;
-  margin-bottom: 4px;
+  gap: 0 16px;
+  font-size: 0.68rem;
+  margin-bottom: 2px;
 }
 
 .tmpl-classic .tc-cert-grid ul {
   list-style: disc;
-  padding-left: 16px;
+  padding-left: 15px;
   margin: 0;
 }
 
 .tmpl-classic .tc-cert-grid li {
-  margin-bottom: 3px;
+  margin-bottom: 2px;
   color: #333;
-  line-height: 1.4;
+  line-height: 1.32;
 }
 
 /* Projects */
 .tmpl-classic .tc-proj-block {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .tmpl-classic .tc-proj-item {
-  margin-bottom: 8px;
-  padding-bottom: 7px;
+  margin-bottom: 6px;
+  padding-bottom: 5px;
   border-bottom: 1px dotted #c8d4e8;
 }
 
 .tmpl-classic .tc-proj-item:last-child {
   border-bottom: none;
+  padding-bottom: 0;
 }
 
 .tmpl-classic .tc-proj-head {
@@ -1241,25 +1285,25 @@ textarea {
 }
 
 .tmpl-classic .tc-proj-name {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: #0f2b5c;
 }
 
 .tmpl-classic .tc-proj-dates {
-  font-size: 0.69rem;
+  font-size: 0.66rem;
   color: #555;
 }
 
 .tmpl-classic .tc-proj-desc {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   color: #333;
-  line-height: 1.4;
-  margin: 2px 0;
+  line-height: 1.35;
+  margin: 1px 0;
 }
 
 .tmpl-classic .tc-proj-tech {
-  font-size: 0.69rem;
+  font-size: 0.66rem;
   color: #0f2b5c;
 }
 
@@ -1267,18 +1311,19 @@ textarea {
   color: #1a1a2e;
 }
 
-/* Bottom 4-column box */
+/* Bottom 5-column box */
 .tmpl-classic .tc-bottom-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   border: 1.5px solid #0f2b5c;
   border-radius: 4px;
   overflow: hidden;
-  margin-top: 14px;
+  margin-top: 9px;
 }
 
 .tmpl-classic .tc-bottom-col {
-  padding: 9px 10px;
+  padding: 6px 8px;
   border-right: 1px solid #0f2b5c;
 }
 
@@ -1287,34 +1332,34 @@ textarea {
 }
 
 .tmpl-classic .tc-col-head {
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 800;
   color: #0f2b5c;
   text-transform: uppercase;
-  margin-bottom: 5px;
-  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+  letter-spacing: 0.03em;
 }
 
 .tmpl-classic .tc-bullet-list {
   list-style: disc;
-  padding-left: 14px;
-  font-size: 0.69rem;
+  padding-left: 12px;
+  font-size: 0.63rem;
   color: #333;
   margin: 0;
 }
 
 .tmpl-classic .tc-bullet-list li {
-  margin-bottom: 3px;
-  line-height: 1.35;
+  margin-bottom: 2px;
+  line-height: 1.28;
 }
 
 /* Declaration */
 .tmpl-classic .tc-declaration {
-  font-size: 0.72rem;
+  font-size: 0.67rem;
   color: #333;
-  padding: 8px 0 0;
+  padding: 6px 0 0;
   border-top: 1px solid #c9d6e8;
-  margin-top: 12px;
+  margin-top: 8px;
 }
 
 /* Placeholder name ghost */
